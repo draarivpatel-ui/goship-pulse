@@ -299,8 +299,34 @@
   .foot { text-align: center; font-size: 14px; color: var(--silk); }
   .foot a { color: var(--ink); }
 
+  /* Fleet analysis deck */
+  .fleet { margin-top: 18px; }
+  .fleet-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-family: var(--label); font-size: 14px; color: var(--silk); margin-bottom: 14px; }
+  .fleet-controls label { letter-spacing: 0.04em; }
+  .fleet-controls input[type="range"] { flex: 1; min-width: 120px; accent-color: var(--accent); }
+  .fleet-controls output { min-width: 3ch; text-align: right; font-family: var(--mono); color: var(--ink); }
+  .fleet-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  .fleet-card { border: 1px solid rgba(255, 255, 255, 0.08); background: rgba(0, 0, 0, 0.18); border-radius: 8px; padding: 12px 14px; min-width: 0; }
+  .fleet-card h3 { font: 700 15px var(--label); letter-spacing: 0.04em; color: var(--ink); margin: 0 0 10px; }
+  .fleet-card .screen { min-height: 150px; }
+  .phase-row { display: flex; align-items: center; gap: 8px; margin: 6px 0; font: 12px var(--mono); }
+  .phase-row .phase-label { width: 68px; color: var(--silk); }
+  .phase-row .phase-track { flex: 1; height: 12px; background: rgba(0, 0, 0, 0.4); border-radius: 3px; overflow: hidden; }
+  .phase-row .phase-fill { display: block; height: 100%; }
+  .phase-row .phase-val { width: 74px; text-align: right; color: var(--ink); }
+  .fleet-table { width: 100%; border-collapse: collapse; font: 12px var(--mono); }
+  .fleet-table td { padding: 4px 6px; border-bottom: 1px solid rgba(255, 255, 255, 0.07); color: var(--ink); font-variant-numeric: tabular-nums; }
+  .fleet-table td:first-child { color: var(--silk); }
+  .fleet-list { margin: 0; padding: 0; list-style: none; font: 12px var(--mono); }
+  .fleet-list dt { color: var(--silk); margin-top: 6px; }
+  .fleet-list dd { margin: 2px 0 0; color: var(--ink); font-size: 14px; }
+  .fleet-list li { padding: 4px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.07); color: var(--ink); }
+  .fleet-list li .sev { color: var(--amber, #f2c14e); }
+  .bucket-bar { display: flex; align-items: flex-end; gap: 2px; height: 140px; }
+  .bucket-col { flex: 1; background: var(--accent); border-radius: 2px 2px 0 0; min-height: 2px; }
+
   @media (max-width: 1020px) {
-    .main, .deck { grid-template-columns: minmax(0, 1fr); }
+    .main, .deck, .fleet-grid { grid-template-columns: minmax(0, 1fr); }
     .readouts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .controls { grid-template-columns: minmax(0, 1fr); }
   }
@@ -424,12 +450,47 @@
     </section>
   </div>
 
+  <section class="panel fleet" aria-labelledby="faTitle">
+    <div class="scope-head">
+      <h2 id="faTitle">Fleet analysis</h2>
+      <span class="silk" id="faMeta">Derived from the same probe telemetry.</span>
+    </div>
+    <div class="fleet-controls">
+      <label for="faBucket">Histogram bucket (ms)</label>
+      <input type="range" id="faBucket" min="10" max="120" step="10" value="50" />
+      <output id="faBucketOut" for="faBucket">50</output>
+      <button class="btn" id="faRerun" type="button">Recompute</button>
+    </div>
+    <div class="fleet-grid">
+      <div class="fleet-card">
+        <h3>Phase share</h3>
+        <div id="faPhase"></div>
+        <p class="silk" id="faDominant"></p>
+      </div>
+      <div class="fleet-card">
+        <h3>Latency buckets</h3>
+        <div class="screen"><div id="faBuckets"></div></div>
+        <p class="silk" id="faBucketNote"></p>
+      </div>
+      <div class="fleet-card">
+        <h3>Jitter by endpoint</h3>
+        <div class="table-wrap"><table class="fleet-table" id="faJitter"><thead><tr><th scope="col">Endpoint</th><th scope="col">Samples</th><th scope="col">Mean</th><th scope="col">Std dev</th><th scope="col">Range / mean</th></tr></thead><tbody></tbody></table></div>
+      </div>
+      <div class="fleet-card">
+        <h3>Health &amp; anomalies</h3>
+        <dl class="fleet-list" id="faHealth"></dl>
+        <ul class="fleet-list" id="faAnomalies"></ul>
+      </div>
+    </div>
+  </section>
+
   <p class="foot">Built on Go net/http/httptrace. Source at <a href="https://github.com/draarivpatel-ui/goship-pulse">github.com/draarivpatel-ui/goship-pulse</a></p>
 </main>
 <div class="tip" id="tip" hidden></div>
 <noscript><p style="text-align:center">This bench draws its instruments with JavaScript. The terminal and JSON output from the Go binary work without it.</p></noscript>
 
 <script type="application/json" id="snapshot">{"generated_at":"2026-10-24T23:00:49Z","count":25,"healthy":25,"samples_per_target":5,"min_ms":65.196,"p50_ms":181.715,"p90_ms":285.71020000000004,"p95_ms":304.6618,"p99_ms":379.99931999999995,"max_ms":402.885,"totals_ms":[65.196,69.716,77.62,101.445,103.615,105.57,106.33,112.384,118.985,122.968,123.155,171.056,181.715,183.518,205.227,208.975,209.453,238.5,250.082,251.833,266.741,274.48,293.197,307.528,402.885],"probes":[{"target":"https://hackclub.com","sample":1,"status_code":200,"protocol":"HTTP/2.0","remote_addr":"104.18.28.137:443","total_ms":402.885,"dns_ms":39.947,"tcp_connect_ms":23.154,"tls_handshake_ms":32.364,"server_wait_ms":306.708,"tls_version":"TLS 1.3","cipher_suite":"TLS_AES_128_GCM_SHA256","alpn":"h2","cert_days_left":41,"chain":[{"subject":"hackclub.com","issuer":"WE1","not_before":"2026-09-06T02:13:36Z","not_after":"2026-12-05T03:13:32Z","days_left":41,"sig_alg":"ECDSA-SHA256","key_alg":"ECDSA P-256","is_ca":false,"san_count":1,"sans":["hackclub.com"],"sha256":"2f858dc6498179fb6bbdb3fa544837586552b6f321841e703ae764a0d7528812"},{"subject":"WE1","issuer":"GTS Root R4","not_before":"2023-12-13T09:00:00Z","not_after":"2029-02-20T14:00:00Z","days_left":849,"sig_alg":"ECDSA-SHA384","key_alg":"ECDSA P-256","is_ca":true,"san_count":0,"sha256":"1dfc1605fbad358d8bc844f76d15203fac9ca5c1a79fd4857ffaf2864fbebf96"},{"subject":"GTS Root R4","issuer":"GlobalSign Root CA","not_before":"2023-11-15T03:43:21Z","not_after":"2028-01-28T00:00:42Z","days_left":460,"sig_alg":"SHA256-RSA","key_alg":"ECDSA P-384","is_ca":true,"san_count":0,"sha256":"76b27b80a58027dc3cf1da68dac17010ed93997d0b603e2fadbe85012493b5a7"}],"healthy":true},{"target":"https://hackclub.com","sample":2,"status_code":200,"protocol":"HTTP/2.0","remote_addr":"104.18.28.137:443","total_ms":307.528,"dns_ms":0.547,"tcp_connect_ms":28.767,"tls_handshake_ms":31.031,"server_wait_ms":247.028,"tls_version":"TLS 1.3","cipher_suite":"TLS_AES_128_GCM_SHA256","alpn":"h2","cert_days_left":41,"chain":[{"subject":"hackclub.com","issuer":"WE1","not_before":"2026-09-06T02:13:36Z","not_after":"2026-12-05T03:13:32Z","days_left":41,"sig_alg":"ECDSA-SHA256","key_alg":"ECDSA P-256","is_ca":false,"san_count":1,"sans":["hackclub.com"],"sha256":"2f858dc6498179fb6bbdb3fa544837586552b6f321841e703ae764a0d7528812"},{"subject":"WE1","issuer":"GTS Root R4","not_before":"2023-12-13T09:00:00Z","not_after":"2029-02-20T14:00:00Z","days_left":849,"sig_alg":"ECDSA-SHA384","key_alg":"ECDSA P-256","is_ca":true,"san_count":0,"sha256":"1dfc1605fbad358d8bc844f76d15203fac9ca5c1a79fd4857ffaf2864fbebf96"},{"subject":"GTS Root R4","issuer":"GlobalSign Root CA","not_before":"2023-11-15T03:43:21Z","not_after":"2028-01-28T00:00:42Z","days_left":460,"sig_alg":"SHA256-RSA","key_alg":"ECDSA P-384","is_ca":true,"san_count":0,"sha256":"76b27b80a58027dc3cf1da68dac17010ed93997d0b603e2fadbe85012493b5a7"}],"healthy":true},{"target":"https://hackclub.com","sample":3,"status_code":200,"protocol":"HTTP/2.0","remote_addr":"104.18.28.137:443","total_ms":274.48,"dns_ms":1.16,"tcp_connect_ms":25.696,"tls_handshake_ms":39.863,"server_wait_ms":207.55,"tls_version":"TLS 1.3","cipher_suite":"TLS_AES_128_GCM_SHA256","alpn":"h2","cert_days_left":41,"chain":[{"subject":"hackclub.com","issuer":"WE1","not_before":"2026-09-06T02:13:36Z","not_after":"2026-12-05T03:13:32Z","days_left":41,"sig_alg":"ECDSA-SHA256","key_alg":"ECDSA P-256","is_ca":false,"san_count":1,"sans":["hackclub.com"],"sha256":"2f858dc6498179fb6bbdb3fa544837586552b6f321841e703ae764a0d7528812"},{"subject":"WE1","issuer":"GTS Root R4","not_before":"2023-12-13T09:00:00Z","not_after":"2029-02-20T14:00:00Z","days_left":849,"sig_alg":"ECDSA-SHA384","key_alg":"ECDSA P-256","is_ca":true,"san_count":0,"sha256":"1dfc1605fbad358d8bc844f76d15203fac9ca5c1a79fd4857ffaf2864fbebf96"},{"subject":"GTS Root R4","issuer":"GlobalSign Root CA","not_before":"2023-11-15T03:43:21Z","not_after":"2028-01-28T00:00:42Z","days_left":460,"sig_alg":"SHA256-RSA","key_alg":"ECDSA P-384","is_ca":true,"san_count":0,"sha256":"76b27b80a58027dc3cf1da68dac17010ed93997d0b603e2fadbe85012493b5a7"}],"healthy":true},{"target":"https://hackclub.com","sample":4,"status_code":200,"protocol":"HTTP/2.0","remote_addr":"104.18.28.137:443","total_ms":251.833,"dns_ms":2.091,"tcp_connect_ms":30.74,"tls_handshake_ms":34.967,"server_wait_ms":183.719,"tls_version":"TLS 1.3","cipher_suite":"TLS_AES_128_GCM_SHA256","alpn":"h2","cert_days_left":41,"chain":[{"subject":"hackclub.com","issuer":"WE1","not_before":"2026-09-06T02:13:36Z","not_after":"2026-12-05T03:13:32Z","days_left":41,"sig_alg":"ECDSA-SHA256","key_alg":"ECDSA P-256","is_ca":false,"san_count":1,"sans":["hackclub.com"],"sha256":"2f858dc6498179fb6bbdb3fa544837586552b6f321841e703ae764a0d7528812"},{"subject":"WE1","issuer":"GTS Root R4","not_before":"2023-12-13T09:00:00Z","not_after":"2029-02-20T14:00:00Z","days_left":849,"sig_alg":"ECDSA-SHA384","key_alg":"ECDSA P-256","is_ca":true,"san_count":0,"sha256":"1dfc1605fbad358d8bc844f76d15203fac9ca5c1a79fd4857ffaf2864fbebf96"},{"subject":"GTS Root R4","issuer":"GlobalSign Root CA","not_before":"2023-11-15T03:43:21Z","not_after":"2028-01-28T00:00:42Z","days_left":460,"sig_alg":"SHA256-RSA","key_alg":"ECDSA P-384","is_ca":true,"san_count":0,"sha256":"76b27b80a58027dc3cf1da68dac17010ed93997d0b603e2fadbe85012493b5a7"}],"healthy":true},{"target":"https://hackclub.com","sample":5,"status_code":200,"protocol":"HTTP/2.0","remote_addr":"104.18.28.137:443","total_ms":293.197,"dns_ms":1.847,"tcp_connect_ms":26.388,"tls_handshake_ms":58.19,"server_wait_ms":206.438,"tls_version":"TLS 1.3","cipher_suite":"TLS_AES_128_GCM_SHA256","alpn":"h2","cert_days_left":41,"chain":[{"subject":"hackclub.com","issuer":"WE1","not_before":"2026-09-06T02:13:36Z","not_after":"2026-12-05T03:13:32Z","days_left":41,"sig_alg":"ECDSA-SHA256","key_alg":"ECDSA P-256","is_ca":false,"san_count":1,"sans":["hackclub.com"],"sha256":"2f858dc6498179fb6bbdb3fa544837586552b6f321841e703ae764a0d7528812"},{"subject":"WE1","issuer":"GTS Root R4","not_before":"2023-12-13T09:00:00Z","not_after":"2029-02-20T14:00:00Z","days_left":849,"sig_alg":"ECDSA-SHA384","key_alg":"ECDSA P-256","is_ca":true,"san_count":0,"sha256":"1dfc1605fbad358d8bc844f76d15203fac9ca5c1a79fd4857ffaf2864fbebf96"},{"subject":"GTS Root R4","issuer":"GlobalSign Root CA","not_before":"2023-11-15T03:43:21Z","not_after":"2028-01-28T00:00:42Z","days_left":460,"sig_alg":"SHA256-RSA","key_alg":"ECDSA P-384","is_ca":true,"san_count":0,"sha256":"76b27b80a58027dc3cf1da68dac17010ed93997d0b603e2fadbe85012493b5a7"}],"healthy":true},{"target":"https://github.com","sample":1,"status_code":200,"protocol":"HTTP/2.0","remote_addr":"140.82.113.4:443","total_ms":208.975,"dns_ms":39.404,"tcp_connect_ms":56.219,"tls_handshake_ms":56.605,"server_wait_ms":56.241,"tls_version":"TLS 1.3","cipher_suite":"TLS_AES_128_GCM_SHA256","alpn":"h2","cert_days_left":36,"chain":[{"subject":"github.com","issuer":"Sectigo Public Server Authentication CA DV E36","not_before":"2026-09-01T00:00:00Z","not_after":"2026-11-29T23:59:59Z","days_left":36,"sig_alg":"ECDSA-SHA256","key_alg":"ECDSA P-256","is_ca":false,"san_count":2,"sans":["github.com","www.github.com"],"sha256":"46b601ee08b418cf8a3a1ebfe670ba5ce43bb05a917fa8b2dd087a30471cfc63"},{"subject":"Sectigo Public Server Authentication CA DV E36","issuer":"Sectigo Public Server Authentication Root E46","not_before":"2021-03-22T00:00:00Z","not_after":"2036-03-21T23:59:59Z","days_left":3436,"sig_alg":"ECDSA-SHA384","key_alg":"ECDSA P-256","is_ca":true,"san_count":0,"sha256":"873f0ba80e3ac222656dfd04158cc15c2927d42d5d05f01dee4a47eb43a916df"},{"subject":"Sectigo Public Server Authentication Root E46","issuer":"USERTrust ECC Certification Authority","not_before":"2021-03-22T00:00:00Z","not_after":"2038-01-18T23:59:59Z","days_left":4104,"sig_alg":"ECDSA-SHA384","key_alg":"ECDSA P-384","is_ca":true,"san_count":0,"sha256":"ea6b89ed6907a209ff9188676fb164e7aced894b8996dfbe5ce5bbcc22de4ddd"}],"healthy":true},{"target":"https://github.com","sample":2,"status_code":200,"protocol":"HTTP/2.0","remote_addr":"140.82.113.4:443","total_ms":238.5,"dns_ms":1.258,"tcp_connect_ms":57.762,"tls_handshake_ms":63.219,"server_wait_ms":116.103,"tls_version":"TLS 1.3","cipher_suite":"TLS_AES_128_GCM_SHA256","alpn":"h2","cert_days_left":36,"chain":[{"subject":"github.com","issuer":"Sectigo Public Server Authentication CA DV E36","not_before":"2026-09-01T00:00:00Z","not_after":"2026-11-29T23:59:59Z","days_left":36,"sig_alg":"ECDSA-SHA256","key_alg":"ECDSA P-256","is_ca":false,"san_count":2,"sans":["github.com","www.github.com"],"sha256":"46b601ee08b418cf8a3a1ebfe670ba5ce43bb05a917fa8b2dd087a30471cfc63"},{"subject":"Sectigo Public Server Authentication CA DV E36","issuer":"Sectigo Public Server Authentication Root E46","not_before":"2021-03-22T00:00:00Z","not_after":"2036-03-21T23:59:59Z","days_left":3436,"sig_alg":"ECDSA-SHA384","key_alg":"ECDSA P-256","is_ca":true,"san_count":0,"sha256":"873f0ba80e3ac222656dfd04158cc15c2927d42d5d05f01dee4a47eb43a916df"},{"subject":"Sectigo Public Server Authentication Root E46","issuer":"USERTrust ECC Certification Authority","not_before":"2021-03-22T00:00:00Z","not_after":"2038-01-18T23:59:59Z","days_left":4104,"sig_alg":"ECDSA-SHA384","key_alg":"ECDSA P-384","is_ca":true,"san_count":0,"sha256":"ea6b89ed6907a209ff9188676fb164e7aced894b8996dfbe5ce5bbcc22de4ddd"}],"healthy":true},{"target":"https://github.com","sample":3,"status_code":200,"protocol":"HTTP/2.0","remote_addr":"140.82.113.4:443","total_ms":209.453,"dns_ms":1.95,"tcp_connect_ms":49.276,"tls_handshake_ms":57.543,"server_wait_ms":100.518,"tls_version":"TLS 1.3","cipher_suite":"TLS_AES_128_GCM_SHA256","alpn":"h2","cert_days_left":36,"chain":[{"subject":"github.com","issuer":"Sectigo Public Server Authentication CA DV E36","not_before":"2026-09-01T00:00:00Z","not_after":"2026-11-29T23:59:59Z","days_left":36,"sig_alg":"ECDSA-SHA256","key_alg":"ECDSA P-256","is_ca":false,"san_count":2,"sans":["github.com","www.github.com"],"sha256":"46b601ee08b418cf8a3a1ebfe670ba5ce43bb05a917fa8b2dd087a30471cfc63"},{"subject":"Sectigo Public Server Authentication CA DV E36","issuer":"Sectigo Public Server Authentication Root E46","not_before":"2021-03-22T00:00:00Z","not_after":"2036-03-21T23:59:59Z","days_left":3436,"sig_alg":"ECDSA-SHA384","key_alg":"ECDSA P-256","is_ca":true,"san_count":0,"sha256":"873f0ba80e3ac222656dfd04158cc15c2927d42d5d05f01dee4a47eb43a916df"},{"subject":"Sectigo Public Server Authentication Root E46","issuer":"USERTrust ECC Certification Authority","not_before":"2021-03-22T00:00:00Z","not_after":"2038-01-18T23:59:59Z","days_left":4104,"sig_alg":"ECDSA-SHA384","key_alg":"ECDSA P-384","is_ca":true,"san_count":0,"sha256":"ea6b89ed6907a209ff9188676fb164e7aced894b8996dfbe5ce5bbcc22de4ddd"}],"healthy":true},{"target":"https://github.com","sample":4,"status_code":200,"protocol":"HTTP/2.0","remote_addr":"140.82.113.4:443","total_ms":171.056,"dns_ms":1.413,"tcp_connect_ms":51.837,"tls_handshake_ms":64.738,"server_wait_ms":52.93,"tls_version":"TLS 1.3","cipher_suite":"TLS_AES_128_GCM_SHA256","alpn":"h2","cert_days_left":36,"chain":[{"subject":"github.com","issuer":"Sectigo Public Server Authentication CA DV E36","not_before":"2026-09-01T00:00:00Z","not_after":"2026-11-29T23:59:59Z","days_left":36,"sig_alg":"ECDSA-SHA256","key_alg":"ECDSA P-256","is_ca":false,"san_count":2,"sans":["github.com","www.github.com"],"sha256":"46b601ee08b418cf8a3a1ebfe670ba5ce43bb05a917fa8b2dd087a30471cfc63"},{"subject":"Sectigo Public Server Authentication CA DV E36","issuer":"Sectigo Public Server Authentication Root E46","not_before":"2021-03-22T00:00:00Z","not_after":"2036-03-21T23:59:59Z","days_left":3436,"sig_alg":"ECDSA-SHA384","key_alg":"ECDSA P-256","is_ca":true,"san_count":0,"sha256":"873f0ba80e3ac222656dfd04158cc15c2927d42d5d05f01dee4a47eb43a916df"},{"subject":"Sectigo Public Server Authentication Root E46","issuer":"USERTrust ECC Certification Authority","not_before":"2021-03-22T00:00:00Z","not_after":"2038-01-18T23:59:59Z","days_left":4104,"sig_alg":"ECDSA-SHA384","key_alg":"ECDSA P-384","is_ca":true,"san_count":0,"sha256":"ea6b89ed6907a209ff9188676fb164e7aced894b8996dfbe5ce5bbcc22de4ddd"}],"healthy":true},{"target":"https://github.com","sample":5,"status_code":200,"protocol":"HTTP/2.0","remote_addr":"140.82.113.4:443","total_ms":205.227,"dns_ms":2.086,"tcp_connect_ms":68.647,"tls_handshake_ms":69.131,"server_wait_ms":65.126,"tls_version":"TLS 1.3","cipher_suite":"TLS_AES_128_GCM_SHA256","alpn":"h2","cert_days_left":36,"chain":[{"subject":"github.com","issuer":"Sectigo Public Server Authentication CA DV E36","not_before":"2026-09-01T00:00:00Z","not_after":"2026-11-29T23:59:59Z","days_left":36,"sig_alg":"ECDSA-SHA256","key_alg":"ECDSA P-256","is_ca":false,"san_count":2,"sans":["github.com","www.github.com"],"sha256":"46b601ee08b418cf8a3a1ebfe670ba5ce43bb05a917fa8b2dd087a30471cfc63"},{"subject":"Sectigo Public Server Authentication CA DV E36","issuer":"Sectigo Public Server Authentication Root E46","not_before":"2021-03-22T00:00:00Z","not_after":"2036-03-21T23:59:59Z","days_left":3436,"sig_alg":"ECDSA-SHA384","key_alg":"ECDSA P-256","is_ca":true,"san_count":0,"sha256":"873f0ba80e3ac222656dfd04158cc15c2927d42d5d05f01dee4a47eb43a916df"},{"subject":"Sectigo Public Server Authentication Root E46","issuer":"USERTrust ECC Certification Authority","not_before":"2021-03-22T00:00:00Z","not_after":"2038-01-18T23:59:59Z","days_left":4104,"sig_alg":"ECDSA-SHA384","key_alg":"ECDSA P-384","is_ca":true,"san_count":0,"sha256":"ea6b89ed6907a209ff9188676fb164e7aced894b8996dfbe5ce5bbcc22de4ddd"}],"healthy":true},{"target":"https://cloudflare.com","sample":1,"status_code":301,"protocol":"HTTP/2.0","remote_addr":"104.16.133.229:443","total_ms":122.968,"dns_ms":39.917,"tcp_connect_ms":23.083,"tls_handshake_ms":34.617,"server_wait_ms":24.713,"tls_version":"TLS 1.3","cipher_suite":"TLS_AES_128_GCM_SHA256","alpn":"h2","cert_days_left":41,"chain":[{"subject":"cloudflare.com","issuer":"WE1","not_before":"2026-09-05T22:29:39Z","not_after":"2026-12-04T23:29:33Z","days_left":41,"sig_alg":"ECDSA-SHA256","key_alg":"ECDSA P-256","is_ca":false,"san_count":5,"sans":["cloudflare.com","ns.cloudflare.com","*.ns.cloudflare.com","*.secondary.cloudflare.com","secondary.cloudflare.com"],"sha256":"961034ebe73c0aab92ee5c127a4265b99abc36cdf0b53b82b10788e087a72a14"},{"subject":"WE1","issuer":"GTS Root R4","not_before":"2023-12-13T09:00:00Z","not_after":"2029-02-20T14:00:00Z","days_left":849,"sig_alg":"ECDSA-SHA384","key_alg":"ECDSA P-256","is_ca":true,"san_count":0,"sha256":"1dfc1605fbad358d8bc844f76d15203fac9ca5c1a79fd4857ffaf2864fbebf96"},{"subject":"GTS Root R4","issuer":"GlobalSign Root CA","not_before":"2023-11-15T03:43:21Z","not_after":"2028-01-28T00:00:42Z","days_left":460,"sig_alg":"SHA256-RSA","key_alg":"ECDSA P-384","is_ca":true,"san_count":0,"sha256":"76b27b80a58027dc3cf1da68dac17010ed93997d0b603e2fadbe85012493b5a7"}],"healthy":true},{"target":"https://cloudflare.com","sample":2,"status_code":301,"protocol":"HTTP/2.0","remote_addr":"104.16.133.229:443","total_ms":77.62,"dns_ms":1.593,"tcp_connect_ms":22.221,"tls_handshake_ms":25.587,"server_wait_ms":28.092,"tls_version":"TLS 1.3","cipher_suite":"TLS_AES_128_GCM_SHA256","alpn":"h2","cert_days_left":41,"chain":[{"subject":"cloudflare.com","issuer":"WE1","not_before":"2026-09-05T22:29:39Z","not_after":"2026-12-04T23:29:33Z","days_left":41,"sig_alg":"ECDSA-SHA256","key_alg":"ECDSA P-256","is_ca":false,"san_count":5,"sans":["cloudflare.com","ns.cloudflare.com","*.ns.cloudflare.com","*.secondary.cloudflare.com","secondary.cloudflare.com"],"sha256":"961034ebe73c0aab92ee5c127a4265b99abc36cdf0b53b82b10788e087a72a14"},{"subject":"WE1","issuer":"GTS Root R4","not_before":"2023-12-13T09:00:00Z","not_after":"2029-02-20T14:00:00Z","days_left":849,"sig_alg":"ECDSA-SHA384","key_alg":"ECDSA P-256","is_ca":true,"san_count":0,"sha256":"1dfc1605fbad358d8bc844f76d15203fac9ca5c1a79fd4857ffaf2864fbebf96"},{"subject":"GTS Root R4","issuer":"GlobalSign Root CA","not_before":"2023-11-15T03:43:21Z","not_after":"2028-01-28T00:00:42Z","days_left":460,"sig_alg":"SHA256-RSA","key_alg":"ECDSA P-384","is_ca":true,"san_count":0,"sha256":"76b27b80a58027dc3cf1da68dac17010ed93997d0b603e2fadbe85012493b5a7"}],"healthy":true},{"target":"https://cloudflare.com","sample":3,"status_code":301,"protocol":"HTTP/2.0","remote_addr":"104.16.133.229:443","total_ms":65.196,"dns_ms":1,"tcp_connect_ms":17.465,"tls_handshake_ms":20.793,"server_wait_ms":25.785,"tls_version":"TLS 1.3","cipher_suite":"TLS_AES_128_GCM_SHA256","alpn":"h2","cert_days_left":41,"chain":[{"subject":"cloudflare.com","issuer":"WE1","not_before":"2026-09-05T22:29:39Z","not_after":"2026-12-04T23:29:33Z","days_left":41,"sig_alg":"ECDSA-SHA256","key_alg":"ECDSA P-256","is_ca":false,"san_count":5,"sans":["cloudflare.com","ns.cloudflare.com","*.ns.cloudflare.com","*.secondary.cloudflare.com","secondary.cloudflare.com"],"sha256":"961034ebe73c0aab92ee5c127a4265b99abc36cdf0b53b82b10788e087a72a14"},{"subject":"WE1","issuer":"GTS Root R4","not_before":"2023-12-13T09:00:00Z","not_after":"2029-02-20T14:00:00Z","days_left":849,"sig_alg":"ECDSA-SHA384","key_alg":"ECDSA P-256","is_ca":true,"san_count":0,"sha256":"1dfc1605fbad358d8bc844f76d15203fac9ca5c1a79fd4857ffaf2864fbebf96"},{"subject":"GTS Root R4","issuer":"GlobalSign Root CA","not_before":"2023-11-15T03:43:21Z","not_after":"2028-01-28T00:00:42Z","days_left":460,"sig_alg":"SHA256-RSA","key_alg":"ECDSA P-384","is_ca":true,"san_count":0,"sha256":"76b27b80a58027dc3cf1da68dac17010ed93997d0b603e2fadbe85012493b5a7"}],"healthy":true},{"target":"https://cloudflare.com","sample":4,"status_code":301,"protocol":"HTTP/2.0","remote_addr":"104.16.133.229:443","total_ms":105.57,"dns_ms":1.571,"tcp_connect_ms":32.788,"tls_handshake_ms":35.597,"server_wait_ms":35.419,"tls_version":"TLS 1.3","cipher_suite":"TLS_AES_128_GCM_SHA256","alpn":"h2","cert_days_left":41,"chain":[{"subject":"cloudflare.com","issuer":"WE1","not_before":"2026-09-05T22:29:39Z","not_after":"2026-12-04T23:29:33Z","days_left":41,"sig_alg":"ECDSA-SHA256","key_alg":"ECDSA P-256","is_ca":false,"san_count":5,"sans":["cloudflare.com","ns.cloudflare.com","*.ns.cloudflare.com","*.secondary.cloudflare.com","secondary.cloudflare.com"],"sha256":"961034ebe73c0aab92ee5c127a4265b99abc36cdf0b53b82b10788e087a72a14"},{"subject":"WE1","issuer":"GTS Root R4","not_before":"2023-12-13T09:00:00Z","not_after":"2029-02-20T14:00:00Z","days_left":849,"sig_alg":"ECDSA-SHA384","key_alg":"ECDSA P-256","is_ca":true,"san_count":0,"sha256":"1dfc1605fbad358d8bc844f76d15203fac9ca5c1a79fd4857ffaf2864fbebf96"},{"subject":"GTS Root R4","issuer":"GlobalSign Root CA","not_before":"2023-11-15T03:43:21Z","not_after":"2028-01-28T00:00:42Z","days_left":460,"sig_alg":"SHA256-RSA","key_alg":"ECDSA P-384","is_ca":true,"san_count":0,"sha256":"76b27b80a58027dc3cf1da68dac17010ed93997d0b603e2fadbe85012493b5a7"}],"healthy":true},{"target":"https://cloudflare.com","sample":5,"status_code":301,"protocol":"HTTP/2.0","remote_addr":"104.16.133.229:443","total_ms":69.716,"dns_ms":1.156,"tcp_connect_ms":18.18,"tls_handshake_ms":24.877,"server_wait_ms":25.299,"tls_version":"TLS 1.3","cipher_suite":"TLS_AES_128_GCM_SHA256","alpn":"h2","cert_days_left":41,"chain":[{"subject":"cloudflare.com","issuer":"WE1","not_before":"2026-09-05T22:29:39Z","not_after":"2026-12-04T23:29:33Z","days_left":41,"sig_alg":"ECDSA-SHA256","key_alg":"ECDSA P-256","is_ca":false,"san_count":5,"sans":["cloudflare.com","ns.cloudflare.com","*.ns.cloudflare.com","*.secondary.cloudflare.com","secondary.cloudflare.com"],"sha256":"961034ebe73c0aab92ee5c127a4265b99abc36cdf0b53b82b10788e087a72a14"},{"subject":"WE1","issuer":"GTS Root R4","not_before":"2023-12-13T09:00:00Z","not_after":"2029-02-20T14:00:00Z","days_left":849,"sig_alg":"ECDSA-SHA384","key_alg":"ECDSA P-256","is_ca":true,"san_count":0,"sha256":"1dfc1605fbad358d8bc844f76d15203fac9ca5c1a79fd4857ffaf2864fbebf96"},{"subject":"GTS Root R4","issuer":"GlobalSign Root CA","not_before":"2023-11-15T03:43:21Z","not_after":"2028-01-28T00:00:42Z","days_left":460,"sig_alg":"SHA256-RSA","key_alg":"ECDSA P-384","is_ca":true,"san_count":0,"sha256":"76b27b80a58027dc3cf1da68dac17010ed93997d0b603e2fadbe85012493b5a7"}],"healthy":true},{"target":"https://pkg.go.dev","sample":1,"status_code":200,"protocol":"HTTP/2.0","remote_addr":"34.149.140.181:443","total_ms":266.741,"dns_ms":155.212,"tcp_connect_ms":16.53,"tls_handshake_ms":25.034,"server_wait_ms":69.672,"tls_version":"TLS 1.3","cipher_suite":"TLS_AES_128_GCM_SHA256","alpn":"h2","cert_days_left":86,"chain":[{"subject":"pkg.go.dev","issuer":"WR3","not_before":"2026-10-21T00:51:13Z","not_after":"2027-01-19T01:45:47Z","days_left":86,"sig_alg":"SHA256-RSA","key_alg":"RSA 2048","is_ca":false,"san_count":1,"sans":["pkg.go.dev"],"sha256":"096be356a41bf788e511dea834705abc932320f47dba94d40fcfee39f5ad7648"},{"subject":"WR3","issuer":"GTS Root R1","not_before":"2023-12-13T09:00:00Z","not_after":"2029-02-20T14:00:00Z","days_left":849,"sig_alg":"SHA256-RSA","key_alg":"RSA 2048","is_ca":true,"san_count":0,"sha256":"2fe357db13751ff9160e87354975b3407498f41c9bd16a48657866e6e5a9b4c7"},{"subject":"GTS Root R1","issuer":"GlobalSign Root CA","not_before":"2020-06-19T00:00:42Z","not_after":"2028-01-28T00:00:42Z","days_left":460,"sig_alg":"SHA256-RSA","key_alg":"RSA 4096","is_ca":true,"san_count":0,"sha256":"3ee0278df71fa3c125c4cd487f01d774694e6fc57e0cd94c24efd769133918e5"}],"healthy":true},{"target":"https://pkg.go.dev","sample":2,"status_code":200,"protocol":"HTTP/2.0","remote_addr":"34.149.140.181:443","total_ms":118.985,"dns_ms":0.591,"tcp_connect_ms":19.866,"tls_handshake_ms":25.295,"server_wait_ms":73.035,"tls_version":"TLS 1.3","cipher_suite":"TLS_AES_128_GCM_SHA256","alpn":"h2","cert_days_left":86,"chain":[{"subject":"pkg.go.dev","issuer":"WR3","not_before":"2026-10-21T00:51:13Z","not_after":"2027-01-19T01:45:47Z","days_left":86,"sig_alg":"SHA256-RSA","key_alg":"RSA 2048","is_ca":false,"san_count":1,"sans":["pkg.go.dev"],"sha256":"096be356a41bf788e511dea834705abc932320f47dba94d40fcfee39f5ad7648"},{"subject":"WR3","issuer":"GTS Root R1","not_before":"2023-12-13T09:00:00Z","not_after":"2029-02-20T14:00:00Z","days_left":849,"sig_alg":"SHA256-RSA","key_alg":"RSA 2048","is_ca":true,"san_count":0,"sha256":"2fe357db13751ff9160e87354975b3407498f41c9bd16a48657866e6e5a9b4c7"},{"subject":"GTS Root R1","issuer":"GlobalSign Root CA","not_before":"2020-06-19T00:00:42Z","not_after":"2028-01-28T00:00:42Z","days_left":460,"sig_alg":"SHA256-RSA","key_alg":"RSA 4096","is_ca":true,"san_count":0,"sha256":"3ee0278df71fa3c125c4cd487f01d774694e6fc57e0cd94c24efd769133918e5"}],"healthy":true},{"target":"https://pkg.go.dev","sample":3,"status_code":200,"protocol":"HTTP/2.0","remote_addr":"34.149.140.181:443","total_ms":123.155,"dns_ms":1.591,"tcp_connect_ms":20.584,"tls_handshake_ms":23.858,"server_wait_ms":76.912,"tls_version":"TLS 1.3","cipher_suite":"TLS_AES_128_GCM_SHA256","alpn":"h2","cert_days_left":86,"chain":[{"subject":"pkg.go.dev","issuer":"WR3","not_before":"2026-10-21T00:51:13Z","not_after":"2027-01-19T01:45:47Z","days_left":86,"sig_alg":"SHA256-RSA","key_alg":"RSA 2048","is_ca":false,"san_count":1,"sans":["pkg.go.dev"],"sha256":"096be356a41bf788e511dea834705abc932320f47dba94d40fcfee39f5ad7648"},{"subject":"WR3","issuer":"GTS Root R1","not_before":"2023-12-13T09:00:00Z","not_after":"2029-02-20T14:00:00Z","days_left":849,"sig_alg":"SHA256-RSA","key_alg":"RSA 2048","is_ca":true,"san_count":0,"sha256":"2fe357db13751ff9160e87354975b3407498f41c9bd16a48657866e6e5a9b4c7"},{"subject":"GTS Root R1","issuer":"GlobalSign Root CA","not_before":"2020-06-19T00:00:42Z","not_after":"2028-01-28T00:00:42Z","days_left":460,"sig_alg":"SHA256-RSA","key_alg":"RSA 4096","is_ca":true,"san_count":0,"sha256":"3ee0278df71fa3c125c4cd487f01d774694e6fc57e0cd94c24efd769133918e5"}],"healthy":true},{"target":"https://pkg.go.dev","sample":4,"status_code":200,"protocol":"HTTP/2.0","remote_addr":"34.149.140.181:443","total_ms":250.082,"dns_ms":1.283,"tcp_connect_ms":20.154,"tls_handshake_ms":23.78,"server_wait_ms":204.643,"tls_version":"TLS 1.3","cipher_suite":"TLS_AES_128_GCM_SHA256","alpn":"h2","cert_days_left":86,"chain":[{"subject":"pkg.go.dev","issuer":"WR3","not_before":"2026-10-21T00:51:13Z","not_after":"2027-01-19T01:45:47Z","days_left":86,"sig_alg":"SHA256-RSA","key_alg":"RSA 2048","is_ca":false,"san_count":1,"sans":["pkg.go.dev"],"sha256":"096be356a41bf788e511dea834705abc932320f47dba94d40fcfee39f5ad7648"},{"subject":"WR3","issuer":"GTS Root R1","not_before":"2023-12-13T09:00:00Z","not_after":"2029-02-20T14:00:00Z","days_left":849,"sig_alg":"SHA256-RSA","key_alg":"RSA 2048","is_ca":true,"san_count":0,"sha256":"2fe357db13751ff9160e87354975b3407498f41c9bd16a48657866e6e5a9b4c7"},{"subject":"GTS Root R1","issuer":"GlobalSign Root CA","not_before":"2020-06-19T00:00:42Z","not_after":"2028-01-28T00:00:42Z","days_left":460,"sig_alg":"SHA256-RSA","key_alg":"RSA 4096","is_ca":true,"san_count":0,"sha256":"3ee0278df71fa3c125c4cd487f01d774694e6fc57e0cd94c24efd769133918e5"}],"healthy":true},{"target":"https://pkg.go.dev","sample":5,"status_code":200,"protocol":"HTTP/2.0","remote_addr":"34.149.140.181:443","total_ms":112.384,"dns_ms":1.939,"tcp_connect_ms":17.924,"tls_handshake_ms":28.953,"server_wait_ms":63.28,"tls_version":"TLS 1.3","cipher_suite":"TLS_AES_128_GCM_SHA256","alpn":"h2","cert_days_left":86,"chain":[{"subject":"pkg.go.dev","issuer":"WR3","not_before":"2026-10-21T00:51:13Z","not_after":"2027-01-19T01:45:47Z","days_left":86,"sig_alg":"SHA256-RSA","key_alg":"RSA 2048","is_ca":false,"san_count":1,"sans":["pkg.go.dev"],"sha256":"096be356a41bf788e511dea834705abc932320f47dba94d40fcfee39f5ad7648"},{"subject":"WR3","issuer":"GTS Root R1","not_before":"2023-12-13T09:00:00Z","not_after":"2029-02-20T14:00:00Z","days_left":849,"sig_alg":"SHA256-RSA","key_alg":"RSA 2048","is_ca":true,"san_count":0,"sha256":"2fe357db13751ff9160e87354975b3407498f41c9bd16a48657866e6e5a9b4c7"},{"subject":"GTS Root R1","issuer":"GlobalSign Root CA","not_before":"2020-06-19T00:00:42Z","not_after":"2028-01-28T00:00:42Z","days_left":460,"sig_alg":"SHA256-RSA","key_alg":"RSA 4096","is_ca":true,"san_count":0,"sha256":"3ee0278df71fa3c125c4cd487f01d774694e6fc57e0cd94c24efd769133918e5"}],"healthy":true},{"target":"https://go.dev","sample":1,"status_code":200,"protocol":"HTTP/2.0","remote_addr":"216.239.34.21:443","total_ms":181.715,"dns_ms":81.355,"tcp_connect_ms":15.362,"tls_handshake_ms":33.123,"server_wait_ms":51.383,"tls_version":"TLS 1.3","cipher_suite":"TLS_AES_128_GCM_SHA256","alpn":"h2","cert_days_left":56,"chain":[{"subject":"go.dev","issuer":"WR3","not_before":"2026-09-21T05:40:16Z","not_after":"2026-12-20T06:28:06Z","days_left":56,"sig_alg":"SHA256-RSA","key_alg":"RSA 2048","is_ca":false,"san_count":1,"sans":["go.dev"],"sha256":"cae617e6a8183759369e85e0365440d20abfb26572b293b21d243f82f0acf704"},{"subject":"WR3","issuer":"GTS Root R1","not_before":"2023-12-13T09:00:00Z","not_after":"2029-02-20T14:00:00Z","days_left":849,"sig_alg":"SHA256-RSA","key_alg":"RSA 2048","is_ca":true,"san_count":0,"sha256":"2fe357db13751ff9160e87354975b3407498f41c9bd16a48657866e6e5a9b4c7"},{"subject":"GTS Root R1","issuer":"GlobalSign Root CA","not_before":"2020-06-19T00:00:42Z","not_after":"2028-01-28T00:00:42Z","days_left":460,"sig_alg":"SHA256-RSA","key_alg":"RSA 4096","is_ca":true,"san_count":0,"sha256":"3ee0278df71fa3c125c4cd487f01d774694e6fc57e0cd94c24efd769133918e5"}],"healthy":true},{"target":"https://go.dev","sample":2,"status_code":200,"protocol":"HTTP/2.0","remote_addr":"216.239.34.21:443","total_ms":183.518,"dns_ms":1.304,"tcp_connect_ms":16.19,"tls_handshake_ms":29.696,"server_wait_ms":136.162,"tls_version":"TLS 1.3","cipher_suite":"TLS_AES_128_GCM_SHA256","alpn":"h2","cert_days_left":56,"chain":[{"subject":"go.dev","issuer":"WR3","not_before":"2026-09-21T05:40:16Z","not_after":"2026-12-20T06:28:06Z","days_left":56,"sig_alg":"SHA256-RSA","key_alg":"RSA 2048","is_ca":false,"san_count":1,"sans":["go.dev"],"sha256":"cae617e6a8183759369e85e0365440d20abfb26572b293b21d243f82f0acf704"},{"subject":"WR3","issuer":"GTS Root R1","not_before":"2023-12-13T09:00:00Z","not_after":"2029-02-20T14:00:00Z","days_left":849,"sig_alg":"SHA256-RSA","key_alg":"RSA 2048","is_ca":true,"san_count":0,"sha256":"2fe357db13751ff9160e87354975b3407498f41c9bd16a48657866e6e5a9b4c7"},{"subject":"GTS Root R1","issuer":"GlobalSign Root CA","not_before":"2020-06-19T00:00:42Z","not_after":"2028-01-28T00:00:42Z","days_left":460,"sig_alg":"SHA256-RSA","key_alg":"RSA 4096","is_ca":true,"san_count":0,"sha256":"3ee0278df71fa3c125c4cd487f01d774694e6fc57e0cd94c24efd769133918e5"}],"healthy":true},{"target":"https://go.dev","sample":3,"status_code":200,"protocol":"HTTP/2.0","remote_addr":"216.239.34.21:443","total_ms":101.445,"dns_ms":2.037,"tcp_connect_ms":15.489,"tls_handshake_ms":35.003,"server_wait_ms":48.737,"tls_version":"TLS 1.3","cipher_suite":"TLS_AES_128_GCM_SHA256","alpn":"h2","cert_days_left":56,"chain":[{"subject":"go.dev","issuer":"WR3","not_before":"2026-09-21T05:40:16Z","not_after":"2026-12-20T06:28:06Z","days_left":56,"sig_alg":"SHA256-RSA","key_alg":"RSA 2048","is_ca":false,"san_count":1,"sans":["go.dev"],"sha256":"cae617e6a8183759369e85e0365440d20abfb26572b293b21d243f82f0acf704"},{"subject":"WR3","issuer":"GTS Root R1","not_before":"2023-12-13T09:00:00Z","not_after":"2029-02-20T14:00:00Z","days_left":849,"sig_alg":"SHA256-RSA","key_alg":"RSA 2048","is_ca":true,"san_count":0,"sha256":"2fe357db13751ff9160e87354975b3407498f41c9bd16a48657866e6e5a9b4c7"},{"subject":"GTS Root R1","issuer":"GlobalSign Root CA","not_before":"2020-06-19T00:00:42Z","not_after":"2028-01-28T00:00:42Z","days_left":460,"sig_alg":"SHA256-RSA","key_alg":"RSA 4096","is_ca":true,"san_count":0,"sha256":"3ee0278df71fa3c125c4cd487f01d774694e6fc57e0cd94c24efd769133918e5"}],"healthy":true},{"target":"https://go.dev","sample":4,"status_code":200,"protocol":"HTTP/2.0","remote_addr":"216.239.34.21:443","total_ms":103.615,"dns_ms":1.039,"tcp_connect_ms":17.274,"tls_handshake_ms":34.196,"server_wait_ms":50.922,"tls_version":"TLS 1.3","cipher_suite":"TLS_AES_128_GCM_SHA256","alpn":"h2","cert_days_left":56,"chain":[{"subject":"go.dev","issuer":"WR3","not_before":"2026-09-21T05:40:16Z","not_after":"2026-12-20T06:28:06Z","days_left":56,"sig_alg":"SHA256-RSA","key_alg":"RSA 2048","is_ca":false,"san_count":1,"sans":["go.dev"],"sha256":"cae617e6a8183759369e85e0365440d20abfb26572b293b21d243f82f0acf704"},{"subject":"WR3","issuer":"GTS Root R1","not_before":"2023-12-13T09:00:00Z","not_after":"2029-02-20T14:00:00Z","days_left":849,"sig_alg":"SHA256-RSA","key_alg":"RSA 2048","is_ca":true,"san_count":0,"sha256":"2fe357db13751ff9160e87354975b3407498f41c9bd16a48657866e6e5a9b4c7"},{"subject":"GTS Root R1","issuer":"GlobalSign Root CA","not_before":"2020-06-19T00:00:42Z","not_after":"2028-01-28T00:00:42Z","days_left":460,"sig_alg":"SHA256-RSA","key_alg":"RSA 4096","is_ca":true,"san_count":0,"sha256":"3ee0278df71fa3c125c4cd487f01d774694e6fc57e0cd94c24efd769133918e5"}],"healthy":true},{"target":"https://go.dev","sample":5,"status_code":200,"protocol":"HTTP/2.0","remote_addr":"216.239.34.21:443","total_ms":106.33,"dns_ms":0.864,"tcp_connect_ms":16.22,"tls_handshake_ms":37.328,"server_wait_ms":51.802,"tls_version":"TLS 1.3","cipher_suite":"TLS_AES_128_GCM_SHA256","alpn":"h2","cert_days_left":56,"chain":[{"subject":"go.dev","issuer":"WR3","not_before":"2026-09-21T05:40:16Z","not_after":"2026-12-20T06:28:06Z","days_left":56,"sig_alg":"SHA256-RSA","key_alg":"RSA 2048","is_ca":false,"san_count":1,"sans":["go.dev"],"sha256":"cae617e6a8183759369e85e0365440d20abfb26572b293b21d243f82f0acf704"},{"subject":"WR3","issuer":"GTS Root R1","not_before":"2023-12-13T09:00:00Z","not_after":"2029-02-20T14:00:00Z","days_left":849,"sig_alg":"SHA256-RSA","key_alg":"RSA 2048","is_ca":true,"san_count":0,"sha256":"2fe357db13751ff9160e87354975b3407498f41c9bd16a48657866e6e5a9b4c7"},{"subject":"GTS Root R1","issuer":"GlobalSign Root CA","not_before":"2020-06-19T00:00:42Z","not_after":"2028-01-28T00:00:42Z","days_left":460,"sig_alg":"SHA256-RSA","key_alg":"RSA 4096","is_ca":true,"san_count":0,"sha256":"3ee0278df71fa3c125c4cd487f01d774694e6fc57e0cd94c24efd769133918e5"}],"healthy":true}],"ascii":"\u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510\n\u2502 goship pulse v1.1 | 25/25 healthy | n=25 | p50 181.7 | p90 285.7 | p95 304.7 | p99 380.0 | max 402.9 ms               \u2502\n\u251c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2524\n\u2502 target                   \u2502 code \u2502 dns     \u2502 tcp     \u2502 tls     \u2502 ttfb    \u2502 total   \u2502 cert   \u2502 waterfall                \u2502\n\u251c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u253c\u2500\u2500\u2500\u2500\u2500\u2500\u253c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u253c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u253c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u253c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u253c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u253c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u253c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2524\n\u2502 hackclub.com             \u2502 200  \u2502 1.8     \u2502 26.4    \u2502 58.2    \u2502 206.4   \u2502 293.2   \u2502 41d    \u2502 \u2592\u2592\u2593\u2593\u2593\u2593\u2593\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588 \u2502\n\u2502 github.com               \u2502 200  \u2502 39.4    \u2502 56.2    \u2502 56.6    \u2502 56.2    \u2502 209.0   \u2502 36d    \u2502 \u2591\u2591\u2591\u2592\u2592\u2592\u2592\u2592\u2593\u2593\u2593\u2593\u2588\u2588\u2588\u2588\u2588        \u2502\n\u2502 cloudflare.com           \u2502 301  \u2502 1.6     \u2502 22.2    \u2502 25.6    \u2502 28.1    \u2502 77.6    \u2502 41d    \u2502 \u2592\u2592\u2593\u2593\u2588\u2588                   \u2502\n\u2502 pkg.go.dev               \u2502 200  \u2502 1.6     \u2502 20.6    \u2502 23.9    \u2502 76.9    \u2502 123.2   \u2502 86d    \u2502 \u2592\u2592\u2593\u2593\u2588\u2588\u2588\u2588\u2588\u2588               \u2502\n\u2502 go.dev                   \u2502 200  \u2502 0.9     \u2502 16.2    \u2502 37.3    \u2502 51.8    \u2502 106.3   \u2502 56d    \u2502 \u2592\u2593\u2593\u2593\u2588\u2588\u2588\u2588\u2588                \u2502\n\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518\nbar glyphs  \u2591 dns  \u2592 tcp  \u2593 tls  \u2588 ttfb   full scale 293.2 ms\n"}</script>
+<script src="analysis.js"></script>
 <script>
 "use strict";
 
@@ -453,7 +514,8 @@ function build(node, attrs, kids) {
 }
 const clear = (n) => { while (n.firstChild) n.removeChild(n.firstChild); return n; };
 const ms = (v, d = 1) => (Number.isFinite(v) ? v.toFixed(d) : "0.0");
-const bareHost = (t) => t.replace(/^https?:\/\//, "").replace(/\/$/, "");
+const bareHost = (t) => String(t || "").replace(/^https?:\/\//, "").replace(/\/$/, "").replace(/^[^/@]*@/, "");
+const shellQuote = (s) => "'" + String(s).replace(/'/g, "'\\''") + "'";
 
 /* ---------- state ---------- */
 const DEFAULT_TARGETS = ["hackclub.com", "github.com", "cloudflare.com", "pkg.go.dev", "go.dev"];
@@ -469,6 +531,7 @@ const state = {
   exportTab: "json",
   cipherPick: null,
   reportTargets: [],
+  bucketWidth: 50,
 };
 
 const PHASES = [
@@ -867,19 +930,20 @@ function chainView(p) {
     const self = c.subject === c.issuer;
     const role = i === 0 ? "leaf" : self ? "root" : "intermediate";
     const nb = Date.parse(c.not_before), na = Date.parse(c.not_after);
-    const pct = Math.min(100, Math.max(0, ((now - nb) / (na - nb)) * 100));
-    const exp = c.days_left < 0;
-    const daysTxt = exp ? "expired " + -c.days_left + "d ago" : c.days_left + "d left";
+    const pct = Number.isFinite(nb) && Number.isFinite(na) && na > nb ? Math.min(100, Math.max(0, ((now - nb) / (na - nb)) * 100)) : 0;
+    const dl = Number.isFinite(c.days_left) ? c.days_left : 0;
+    const exp = dl < 0;
+    const daysTxt = exp ? "expired " + -dl + "d ago" : dl + "d left";
     const detail = el("div", { class: "detail", hidden: i !== 0 },
-      el("div", { class: "life", role: "img", "aria-label": `Validity window, ${pct.toFixed(0)} percent elapsed` }, el("b", { class: c.days_left < 14 ? "soon" : "", style: `width:${pct}%` }), el("em", { style: `left:${pct}%` })),
+      el("div", { class: "life", role: "img", "aria-label": `Validity window, ${pct.toFixed(0)} percent elapsed` }, el("b", { class: dl < 14 ? "soon" : "", style: `width:${pct}%` }), el("em", { style: `left:${pct}%` })),
       el("dl", { class: "kv" },
-        ...[["Issued by", c.issuer], ["Valid from", c.not_before.slice(0, 10)], ["Valid until", c.not_after.slice(0, 10)], ["Signature", c.sig_alg], ["Public key", c.key_alg],
-          ...(i === 0 ? [["Names", c.san_count ? c.sans.join(", ") + (c.san_count > c.sans.length ? `, and ${c.san_count - c.sans.length} more` : "") : "none listed"]] : []),
-          ["SHA-256", c.sha256.match(/.{2}/g).join(":")]].flatMap(([k, v]) => [el("dt", {}, k), el("dd", {}, v)])));
+        ...[["Issued by", c.issuer], ["Valid from", String(c.not_before || "").slice(0, 10)], ["Valid until", String(c.not_after || "").slice(0, 10)], ["Signature", c.sig_alg], ["Public key", c.key_alg],
+          ...(i === 0 ? [["Names", Array.isArray(c.sans) && c.sans.length ? c.sans.join(", ") + (c.san_count > c.sans.length ? `, and ${c.san_count - c.sans.length} more` : "") : "none listed"]] : []),
+          ["SHA-256", (String(c.sha256 || "").match(/.{2}/g) || []).join(":")]].flatMap(([k, v]) => [el("dt", {}, k), el("dd", {}, v)])));
     const head = el("button", { type: "button", class: "head", "aria-expanded": String(i === 0),
       onclick: () => { const open = detail.hidden; detail.hidden = !open; head.setAttribute("aria-expanded", String(open)); } },
       el("span", { class: "role" }, role), el("span", { class: "cn" }, c.subject),
-      el("span", { class: "days", style: `color:var(${exp ? "--bad" : c.days_left < 14 ? "--tls" : "--ok"})` }, daysTxt));
+      el("span", { class: "days", style: `color:var(${exp ? "--bad" : dl < 14 ? "--tls" : "--ok"})` }, daysTxt));
     list.append(el("li", { class: "cert " + role }, head, detail));
   });
   wrap.append(list, el("p", { class: "note", style: "margin-top:6px" },
@@ -899,10 +963,10 @@ function exportText() {
   const targets = state.reportTargets.length ? state.reportTargets : state.targets;
   if (state.exportTab === "json") return JSON.stringify(cleanReport(), null, 2);
   if (state.exportTab === "cli") {
-    return `$ goship-pulse -n ${r.samples_per_target} ${targets.map(bareHost).join(" ")}\n\n` + (r.ascii || "");
+    return `$ goship-pulse -n ${r.samples_per_target} ${targets.map((t) => shellQuote(bareHost(t))).join(" ")}\n\n` + (r.ascii || "");
   }
   const qs = new URLSearchParams({ targets: targets.join(","), samples: String(r.samples_per_target) });
-  return `curl -s '${origin()}/api/probe?${qs}'\n\n# one-shot JSON from the CLI\ngoship-pulse -json -n ${r.samples_per_target} ${targets.map(bareHost).join(" ")}\n\n# run the web bench\ngoship-pulse -serve 127.0.0.1:8080`;
+  return `curl -s '${origin()}/api/probe?${qs}'\n\n# one-shot JSON from the CLI\ngoship-pulse -json -n ${r.samples_per_target} ${targets.map((t) => shellQuote(bareHost(t))).join(" ")}\n\n# run the web bench\ngoship-pulse -serve 127.0.0.1:8080`;
 }
 function renderExport() {
   document.querySelectorAll("#exTabs .tab").forEach((t) => { t.setAttribute("aria-selected", String(t.dataset.k === state.exportTab)); t.tabIndex = t.dataset.k === state.exportTab ? 0 : -1; });
@@ -945,12 +1009,86 @@ function wireTabs(sel, onPick) {
 /* ---------- flow ---------- */
 function selectTarget(t) { state.selected = t; renderWaterfall(); renderInspector(); }
 
+/* ---------- Fleet analysis deck (pure engine in analysis.js) ---------- */
+const A = window.GoshipAnalysis || {};
+
+function renderFleetAnalysis() {
+  const r = state.report;
+  const phaseBox = $("#faPhase"), domBox = $("#faDominant"), bucketBox = $("#faBuckets"),
+    bucketNote = $("#faBucketNote"), jitterBody = $("#faJitter tbody"),
+    healthBox = $("#faHealth"), anomalyBox = $("#faAnomalies"), meta = $("#faMeta");
+  if (!r || !A.analyzeReport) {
+    if (phaseBox) phaseBox.textContent = "Run a probe to derive fleet analysis.";
+    return;
+  }
+  const a = A.analyzeReport(r, state.bucketWidth);
+  if (meta) meta.textContent = `${a.health.uniqueTargets} endpoints, ${a.health.total} probes, success ${(a.health.successRate * 100).toFixed(0)}%.`;
+
+  if (phaseBox) {
+    clear(phaseBox);
+    const colors = { dns: "var(--dns)", tcp: "var(--tcp)", tls: "var(--tls)", wait: "var(--ttfb)" };
+    a.phase.shares.forEach((s) => {
+      phaseBox.append(el("div", { class: "phase-row" },
+        el("span", { class: "phase-label" }, s.label),
+        el("span", { class: "phase-track" }, el("span", { class: "phase-fill", style: `display:block;width:${Math.max(0, Math.min(100, s.share * 100)).toFixed(1)}%;background:${colors[s.key]}` })),
+        el("span", { class: "phase-val" }, `${ms(s.ms)} ms`)));
+    });
+  }
+  if (domBox) domBox.textContent = `Dominant phase: ${a.phase.dominant} (${a.phase.count} successful probes averaged).`;
+
+  if (bucketBox) {
+    clear(bucketBox);
+    const max = Math.max.apply(null, a.buckets.map((b) => b.count).concat([1]));
+    const wrap = el("div", { class: "bucket-bar", role: "img", "aria-label": "Latency histogram buckets" });
+    a.buckets.forEach((b) => {
+      wrap.append(el("div", { class: "bucket-col", style: `height:${(b.count / max * 100).toFixed(1)}%`, title: `${b.start_ms} to ${b.end_ms} ms: ${b.count} probes` }));
+    });
+    bucketBox.append(wrap);
+  }
+  if (bucketNote) bucketNote.textContent = A.formatBucketNote(a);
+
+  if (jitterBody) {
+    clear(jitterBody);
+    a.jitter.slice(0, 8).forEach((j) => {
+      jitterBody.append(el("tr", {},
+        el("td", {}, bareHost(j.target)),
+        el("td", {}, `${j.samples}x`),
+        el("td", {}, `${ms(j.mean_ms)} ms`),
+        el("td", {}, `${ms(j.stddev_ms)} sd`),
+        el("td", {}, `${(j.jitter_rate * 100).toFixed(0)}%`)));
+    });
+  }
+
+  if (healthBox) {
+    clear(healthBox);
+    const rows = [
+      ["Success rate", `${(a.health.successRate * 100).toFixed(1)}%`],
+      ["Unique endpoints", String(a.health.uniqueTargets)],
+      ["Transport errors", String(a.health.errors)],
+      ["Certificates expiring", String(a.health.expiring)],
+      ["Minimum cert days", A.formatCertificateMinimum(a.health)],
+      ["Plain HTTP seen", a.health.plain ? "yes" : "no"]
+    ];
+    rows.forEach(([k, v]) => { healthBox.append(el("dt", {}, k), el("dd", {}, v)); });
+  }
+  if (anomalyBox) {
+    clear(anomalyBox);
+    const items = a.anomalies.slice(0, 10);
+    if (!items.length) anomalyBox.append(el("li", {}, "No anomalies flagged in this run."));
+    items.forEach((an) => {
+      anomalyBox.append(el("li", {},
+        el("span", { class: "sev" }, `[${an.severity}] `),
+        an.kind.replace(/_/g, " ") + " on " + bareHost(an.target) + (A.formatAnomalyValue(an) ? " (" + A.formatAnomalyValue(an) + ")" : "")));
+    });
+  }
+}
+
 function applyReport(report, targetsUsed) {
   state.report = report;
   state.reportTargets = targetsUsed || [];
   state.groups = groupReport(report);
   if (!state.groups.some((g) => g.target === state.selected)) state.selected = state.groups.length ? state.groups[0].target : null;
-  renderReadouts(); renderWaterfall(); renderHistogram(); renderInspector(); renderExport();
+  renderReadouts(); renderWaterfall(); renderHistogram(); renderInspector(); renderExport(); renderFleetAnalysis();
 }
 
 async function run() {
@@ -988,7 +1126,7 @@ function startClock() {
 
 async function boot() {
   startClock();
-  renderChips(); renderSamples(); renderReadouts(); renderWaterfall(); renderHistogram(); renderInspector(); renderExport();
+  renderChips(); renderSamples(); renderReadouts(); renderWaterfall(); renderHistogram(); renderInspector(); renderExport(); renderFleetAnalysis();
   wireTabs("#inspTabs", (k) => { state.inspTab = k; renderInspector(); });
   wireTabs("#exTabs", (k) => { state.exportTab = k; renderExport(); });
   $("#addBtn").addEventListener("click", addTarget);
@@ -996,6 +1134,12 @@ async function boot() {
   $("#runBtn").addEventListener("click", run);
   $("#copyBtn").addEventListener("click", copyExport);
   $("#dlBtn").addEventListener("click", downloadJson);
+  $("#faBucket").addEventListener("input", (e) => {
+    state.bucketWidth = Number(e.target.value) || 50;
+    $("#faBucketOut").textContent = String(state.bucketWidth);
+    renderFleetAnalysis();
+  });
+  $("#faRerun").addEventListener("click", renderFleetAnalysis);
 
   let live = false;
   if (location.protocol.startsWith("http")) {
@@ -1008,13 +1152,13 @@ async function boot() {
     return;
   }
   state.mode = "snapshot";
-  setLed("ledLink", "snapshot", "recorded snapshot");
+  setLed("ledLink", "snapshot", "offline fixture");
   $("#runBtn").setAttribute("aria-disabled", "true"); $("#runBtn").disabled = true;
   const snap = JSON.parse($("#snapshot").textContent);
   if (snap) {
     const when = new Date(snap.generated_at).toISOString().slice(0, 16).replace("T", " ") + " UTC";
     applyReport(snap, DEFAULT_TARGETS);
-    say("", false, el("span", {}, "Showing a real run recorded " + when + ". Live probing needs the Go server. Start it with ", el("code", {}, "go run . -serve 127.0.0.1:8080")));
+    say("", false, el("span", {}, "Showing the bundled offline fixture dated " + when + ". Live probing needs the Go server. Start it with ", el("code", {}, "go run . -serve 127.0.0.1:8080")));
   } else {
     say("", false, el("span", {}, "Live probing needs the Go server. Start it with ", el("code", {}, "go run . -serve 127.0.0.1:8080")));
   }

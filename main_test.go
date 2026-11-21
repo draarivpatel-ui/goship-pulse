@@ -265,9 +265,10 @@ func TestMedianPerTarget(t *testing.T) {
 
 func TestNormalizeTarget(t *testing.T) {
 	good := map[string]string{
-		"example.com":             "https://example.com",
-		"  http://example.com/x ": "http://example.com/x",
-		"localhost:8080":          "https://localhost:8080",
+		"example.com":                    "https://example.com",
+		"  http://example.com/x ":        "http://example.com/x",
+		"localhost:8080":                 "https://localhost:8080",
+		"https://user:pass@example.com/": "https://example.com/",
 	}
 	for in, want := range good {
 		got, err := normalizeTarget(in)

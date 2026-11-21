@@ -34,6 +34,9 @@ import (
 //go:embed index.html
 var dashboardHTML []byte
 
+//go:embed analysis.js
+var analysisJS []byte
+
 const (
 	version        = "1.1"
 	maxTargets     = 12
@@ -132,6 +135,9 @@ func normalizeTarget(raw string) (string, error) {
 	if u.Hostname() == "" {
 		return "", fmt.Errorf("missing host in %q", raw)
 	}
+	// Never keep URL userinfo: credentials must not surface in chips,
+	// exports or error strings.
+	u.User = nil
 	return u.String(), nil
 }
 
@@ -585,6 +591,61 @@ func newMux(defaultTargets []string, timeout time.Duration) *http.ServeMux {
 		writeJSON(w, http.StatusOK, apiResponse{FleetReport: report, ASCII: formatASCIIWaterfall(report)})
 	})
 
+	// /api/analysis derives deeper readouts from a probe run: phase averages,
+	// latency buckets, per-target jitter, fleet health, and anomaly flags.
+	mux.HandleFunc("/api/analysis", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodGet {
+			writeJSON(w, http.StatusMethodNotAllowed, map[string]string{"error": "use GET"})
+			return
+		}
+		raw := defaultTargets
+		if q := r.URL.Query().Get("targets"); q != "" {
+			raw = strings.Split(q, ",")
+		}
+		var targets []string
+		for _, t := range raw {
+			if strings.TrimSpace(t) == "" {
+				continue
+			}
+			n, err := normalizeTarget(t)
+			if err != nil {
+				writeJSON(w, http.StatusBadRequest, map[string]string{"error": err.Error()})
+				return
+			}
+			targets = append(targets, n)
+		}
+		if len(targets) == 0 {
+			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "no targets"})
+			return
+		}
+		samples := 1
+		if s := r.URL.Query().Get("samples"); s != "" {
+			n, err := strconv.Atoi(s)
+			if err != nil || n < 1 || n > maxSamples {
+				writeJSON(w, http.StatusBadRequest, map[string]string{"error": fmt.Sprintf("samples must be 1 to %d", maxSamples)})
+				return
+			}
+			samples = n
+		}
+		bucketMs := 0.0
+		if b := r.URL.Query().Get("bucket"); b != "" {
+			n, err := strconv.ParseFloat(b, 64)
+			if err != nil || math.IsNaN(n) || math.IsInf(n, 0) || n <= 0 {
+				writeJSON(w, http.StatusBadRequest, map[string]string{"error": "bucket must be a positive number"})
+				return
+			}
+			bucketMs = n
+		}
+		report := runConcurrentProbes(r.Context(), targets, samples, timeout)
+		writeJSON(w, http.StatusOK, analyzeFleet(report, bucketMs))
+	})
+
+	mux.HandleFunc("/analysis.js", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/javascript; charset=utf-8")
+		w.Header().Set("Cache-Control", "no-store")
+		_, _ = w.Write(analysisJS)
+	})
+
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != "/" && r.URL.Path != "/index.html" {
 			http.NotFound(w, r)
@@ -608,6 +669,7 @@ func serveDashboard(addr string, defaultTargets []string, timeout time.Duration)
 
 func main() {
 	jsonOut := flag.Bool("json", false, "Emit structured JSON telemetry report")
+	analysisOut := flag.Bool("analysis", false, "Emit derived phase, jitter, health and anomaly analysis as JSON")
 	serveAddr := flag.String("serve", "", "Run live HTTP telemetry server and web dashboard (e.g. 127.0.0.1:8080)")
 	timeoutMs := flag.Int("timeout", 6000, "Per-probe timeout in milliseconds")
 	samples := flag.Int("n", 1, fmt.Sprintf("Probes per endpoint, 1 to %d (more samples give a real distribution)", maxSamples))
@@ -651,6 +713,12 @@ func main() {
 		enc := json.NewEncoder(os.Stdout)
 		enc.SetIndent("", "  ")
 		_ = enc.Encode(report)
+		return
+	}
+	if *analysisOut {
+		enc := json.NewEncoder(os.Stdout)
+		enc.SetIndent("", "  ")
+		_ = enc.Encode(analyzeFleet(report, 0))
 		return
 	}
 	renderASCIIWaterfall(report)
