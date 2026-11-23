@@ -9,6 +9,7 @@ import (
 	"crypto/x509"
 	"crypto/x509/pkix"
 	"encoding/json"
+	"io"
 	"math"
 	"math/big"
 	"net/http"
@@ -427,6 +428,32 @@ func TestDashboardServesOnlyIndex(t *testing.T) {
 		r.Body.Close()
 		if r.StatusCode != http.StatusNotFound {
 			t.Errorf("%s should be 404, got %d", p, r.StatusCode)
+		}
+	}
+}
+
+func TestMuxServesSharedJSEngines(t *testing.T) {
+	api := httptest.NewServer(newMux(nil, time.Second))
+	defer api.Close()
+
+	for _, p := range []string{"/analysis.js", "/slo-lab.js"} {
+		r, err := http.Get(api.URL + p)
+		if err != nil {
+			t.Fatal(err)
+		}
+		body, err := io.ReadAll(r.Body)
+		r.Body.Close()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if r.StatusCode != 200 {
+			t.Errorf("%s gave status %d", p, r.StatusCode)
+		}
+		if ct := r.Header.Get("Content-Type"); !strings.HasPrefix(ct, "application/javascript") {
+			t.Errorf("%s content type %q", p, ct)
+		}
+		if len(body) < 100 {
+			t.Errorf("%s body is only %d bytes", p, len(body))
 		}
 	}
 }

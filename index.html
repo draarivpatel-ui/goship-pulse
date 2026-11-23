@@ -55,6 +55,7 @@
   /* panels, like riveted front plates */
   .panel {
     position: relative;
+    min-width: 0;
     background-color: var(--chassis-hi);
     border: 1px solid var(--chassis-lo);
     border-radius: 10px;
@@ -151,11 +152,6 @@
     content: ""; position: absolute; top: 5px; left: 50%; width: 6px; height: 6px; margin-left: -3px;
     border-radius: 50%; background: var(--accent);
   }
-  .swhtml, body { overflow-x: clip; }
-    .skip-link { position: absolute; left: 16px; top: -60px; background: var(--ink); color: var(--phos); padding: 8px 14px; border-radius: 6px; font: 700 14px var(--mono); text-decoration: none; z-index: 30; }
-    .skip-link:focus, .skip-link:focus-visible { top: 12px; }
-    .facts dd, .cert .days, .kv dd, td, th { font-variant-numeric: tabular-nums; }
-    :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
   .status { margin: 14px 0 0; font: 14px var(--mono); color: var(--silk); min-height: 20px; }
   .status.err { color: #9d2417; font-weight: 700; }
   .status code { background: #bdb8a9; padding: 2px 6px; border-radius: 4px; }
@@ -219,11 +215,6 @@
     box-shadow: 0 3px 0 #77725f, inset 0 1px 0 #fff; position: relative; top: -1px;
   }
   .tab[aria-selected="true"] { background: var(--screen); color: var(--phos); box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.7); top: 2px; }
-  .tabhtml, body { overflow-x: clip; }
-    .skip-link { position: absolute; left: 16px; top: -60px; background: var(--ink); color: var(--phos); padding: 8px 14px; border-radius: 6px; font: 700 14px var(--mono); text-decoration: none; z-index: 30; }
-    .skip-link:focus, .skip-link:focus-visible { top: 12px; }
-    .facts dd, .cert .days, .kv dd, td, th { font-variant-numeric: tabular-nums; }
-    :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
   .tab small { font: 12px var(--mono); margin-left: 8px; opacity: 0.8; }
   .deck-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: center; margin-bottom: 14px; }
   .picker { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
@@ -233,11 +224,6 @@
     box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.25);
   }
   .pick[aria-pressed="true"] { background: var(--screen); color: var(--phos); box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.7); }
-  .pickhtml, body { overflow-x: clip; }
-    .skip-link { position: absolute; left: 16px; top: -60px; background: var(--ink); color: var(--phos); padding: 8px 14px; border-radius: 6px; font: 700 14px var(--mono); text-decoration: none; z-index: 30; }
-    .skip-link:focus, .skip-link:focus-visible { top: 12px; }
-    .facts dd, .cert .days, .kv dd, td, th { font-variant-numeric: tabular-nums; }
-    :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
   .pick .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
   .pick .dot.bad { background: var(--bad); }
 
@@ -250,11 +236,6 @@
   }
   .pill small { font: 11.5px var(--label); letter-spacing: 0.03em; color: #4d493b; font-weight: 400; }
   .pill[aria-pressed="true"] { background: var(--tcp); border-bottom-color: #9b7a1c; }
-  .pillhtml, body { overflow-x: clip; }
-    .skip-link { position: absolute; left: 16px; top: -60px; background: var(--ink); color: var(--phos); padding: 8px 14px; border-radius: 6px; font: 700 14px var(--mono); text-decoration: none; z-index: 30; }
-    .skip-link:focus, .skip-link:focus-visible { top: 12px; }
-    .facts dd, .cert .days, .kv dd, td, th { font-variant-numeric: tabular-nums; }
-    :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
   .note { margin: 14px 0 0; padding-top: 12px; border-top: 1px dashed #4a4836; font: 14.5px/1.55 var(--body); color: var(--phos); min-height: 66px; }
   .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px 18px; margin-top: 14px; }
   .facts dt { font-size: 13px; color: var(--phos-dim); }
@@ -325,10 +306,39 @@
   .bucket-bar { display: flex; align-items: flex-end; gap: 2px; height: 140px; }
   .bucket-col { flex: 1; background: var(--accent); border-radius: 2px 2px 0 0; min-height: 2px; }
 
+  /* SLO and incident replay lab */
+  .lab-controls { display: grid; grid-template-columns: minmax(0, 2fr) repeat(4, minmax(0, 1fr)); gap: 14px 18px; align-items: end; margin-bottom: 14px; }
+  .lab-picker { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; }
+  .lab-ctl { display: grid; gap: 6px; min-width: 0; }
+  .lab-ctl input[type="number"], .lab-ctl select {
+    background: var(--screen); color: var(--phos); border: 1px solid #000; border-radius: 6px;
+    padding: 9px 10px; font: 14px var(--mono); width: 100%; min-height: 40px;
+    box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.6), 0 1px 0 rgba(255, 255, 255, 0.6);
+  }
+  .lab-ctl input[type="range"] { accent-color: var(--accent); min-height: 40px; }
+  .lab-ctl output { font: 13px var(--mono); color: var(--ink); }
+  .lab-table td, .lab-table th { white-space: nowrap; }
+  .lab-table tbody tr { cursor: pointer; }
+  .lab-table tbody tr:hover td { background: rgba(255, 255, 255, 0.06); }
+  .lab-table tbody tr[aria-pressed="true"] td { background: rgba(255, 106, 61, 0.16); }
+  .lab-table tbody tr:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+  .lab-table .slo-pass { color: #2c6e3f; font-weight: 700; }
+  .lab-table .slo-fail { color: var(--bad); font-weight: 700; }
+  .lab-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 14px; margin: 14px 0; }
+  .lab-digest { font: 13px var(--mono); color: var(--silk); word-break: break-all; }
+  .lab-digest code { background: #bdb8a9; padding: 2px 6px; border-radius: 4px; color: var(--ink); word-break: break-all; }
+  .lab-tests { margin-top: 14px; }
+  .lab-tests .fleet-list li { display: flex; justify-content: space-between; gap: 12px; }
+  .lab-tests .pass { color: #2c6e3f; font-weight: 700; }
+  .lab-tests .fail { color: #b3281a; font-weight: 700; }
+  .table-wrap { overflow-x: auto; }
+  .cdf-mark:focus-visible, .wf-row:focus-visible { outline: none; }
+  .cdf-mark:focus-visible .mark-line, .wf-row:focus-visible .row-frame { stroke: var(--accent); stroke-width: 2.5; }
+
   @media (max-width: 1020px) {
-    .main, .deck, .fleet-grid { grid-template-columns: minmax(0, 1fr); }
+    .main, .deck, .fleet-grid, .lab-grid { grid-template-columns: minmax(0, 1fr); }
     .readouts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .controls { grid-template-columns: minmax(0, 1fr); }
+    .controls, .lab-controls { grid-template-columns: minmax(0, 1fr); }
   }
   @media (max-width: 560px) {
     body { padding: 14px 10px 30px; }
@@ -484,6 +494,81 @@
     </div>
   </section>
 
+  <section class="panel" id="sloLab" aria-labelledby="slTitle" hidden>
+    <div class="scope-head">
+      <h2 id="slTitle">SLO and incident replay lab</h2>
+      <span class="silk" id="slMeta"></span>
+    </div>
+    <div class="lab-controls">
+      <div class="lab-ctl">
+        <span class="silk" id="slProfileLabel">Incident profile</span>
+        <div class="lab-picker" id="slProfiles" role="group" aria-labelledby="slProfileLabel"></div>
+      </div>
+      <div class="lab-ctl">
+        <label class="silk" for="slWidth">Bin width</label>
+        <input type="range" id="slWidth" min="5" max="150" step="5" value="25" />
+        <output id="slWidthOut" for="slWidth">25 ms</output>
+      </div>
+      <div class="lab-ctl">
+        <label class="silk" for="slBasis">SLO basis</label>
+        <select id="slBasis">
+          <option value="p99" selected>p99</option>
+          <option value="p95">p95</option>
+        </select>
+      </div>
+      <div class="lab-ctl">
+        <label class="silk" for="slBudget">SLO budget (ms)</label>
+        <input type="number" id="slBudget" min="1" max="1000000" step="1" value="300" />
+      </div>
+      <div class="lab-ctl">
+        <label class="silk" for="slFactor">Anomaly factor</label>
+        <input type="number" id="slFactor" min="0.1" max="10" step="0.1" value="1.5" />
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table class="fleet-table lab-table" id="slCompare">
+        <caption class="sr-only">Incident profile comparator, all figures from the shared analytics engine</caption>
+        <thead><tr>
+          <th scope="col">Profile</th><th scope="col">Probes</th><th scope="col">Healthy</th>
+          <th scope="col">p50</th><th scope="col">p95</th><th scope="col">p99</th>
+          <th scope="col">Dominant</th><th scope="col">Jitter CV</th><th scope="col">Anomalies</th>
+          <th scope="col">Min cert</th><th scope="col" id="slSloHead">SLO p99</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="lab-grid">
+      <div class="fleet-card">
+        <h3>Transport phase waterfall</h3>
+        <div class="screen"><div id="slWfMount"></div></div>
+      </div>
+      <div class="fleet-card">
+        <h3>Empirical latency CDF</h3>
+        <div class="screen"><div id="slCdfMount"></div></div>
+      </div>
+    </div>
+    <div class="lab-export">
+      <p class="lab-digest">Audit digest <code id="slDigest"></code></p>
+      <div class="actions">
+        <button class="btn" type="button" id="slJson">JSON</button>
+        <button class="btn" type="button" id="slCsv">CSV</button>
+        <button class="btn" type="button" id="slMd">Markdown</button>
+        <button class="btn" type="button" id="slLink">Copy share link</button>
+        <button class="btn" type="button" id="slVerify">Verify digest</button>
+        <button class="btn" type="button" id="slTamper">Tamper demo</button>
+      </div>
+      <p class="status" id="slExportStatus" role="status" aria-live="polite"></p>
+    </div>
+    <div class="lab-tests">
+      <div class="scope-head">
+        <h3>In-page self tests</h3>
+        <button class="btn" type="button" id="slTestRun">Run self tests</button>
+      </div>
+      <p class="silk" id="slTestMeta"></p>
+      <ul class="fleet-list" id="slTestList"></ul>
+    </div>
+  </section>
+
   <p class="foot">Built on Go net/http/httptrace. Source at <a href="https://github.com/draarivpatel-ui/goship-pulse">github.com/draarivpatel-ui/goship-pulse</a></p>
 </main>
 <div class="tip" id="tip" hidden></div>
@@ -491,6 +576,7 @@
 
 <script type="application/json" id="snapshot">{"generated_at":"2026-10-24T23:00:49Z","count":25,"healthy":25,"samples_per_target":5,"min_ms":65.196,"p50_ms":181.715,"p90_ms":285.71020000000004,"p95_ms":304.6618,"p99_ms":379.99931999999995,"max_ms":402.885,"totals_ms":[65.196,69.716,77.62,101.445,103.615,105.57,106.33,112.384,118.985,122.968,123.155,171.056,181.715,183.518,205.227,208.975,209.453,238.5,250.082,251.833,266.741,274.48,293.197,307.528,402.885],"probes":[{"target":"https://hackclub.com","sample":1,"status_code":200,"protocol":"HTTP/2.0","remote_addr":"104.18.28.137:443","total_ms":402.885,"dns_ms":39.947,"tcp_connect_ms":23.154,"tls_handshake_ms":32.364,"server_wait_ms":306.708,"tls_version":"TLS 1.3","cipher_suite":"TLS_AES_128_GCM_SHA256","alpn":"h2","cert_days_left":41,"chain":[{"subject":"hackclub.com","issuer":"WE1","not_before":"2026-09-06T02:13:36Z","not_after":"2026-12-05T03:13:32Z","days_left":41,"sig_alg":"ECDSA-SHA256","key_alg":"ECDSA P-256","is_ca":false,"san_count":1,"sans":["hackclub.com"],"sha256":"2f858dc6498179fb6bbdb3fa544837586552b6f321841e703ae764a0d7528812"},{"subject":"WE1","issuer":"GTS Root R4","not_before":"2023-12-13T09:00:00Z","not_after":"2029-02-20T14:00:00Z","days_left":849,"sig_alg":"ECDSA-SHA384","key_alg":"ECDSA P-256","is_ca":true,"san_count":0,"sha256":"1dfc1605fbad358d8bc844f76d15203fac9ca5c1a79fd4857ffaf2864fbebf96"},{"subject":"GTS Root R4","issuer":"GlobalSign Root CA","not_before":"2023-11-15T03:43:21Z","not_after":"2028-01-28T00:00:42Z","days_left":460,"sig_alg":"SHA256-RSA","key_alg":"ECDSA P-384","is_ca":true,"san_count":0,"sha256":"76b27b80a58027dc3cf1da68dac17010ed93997d0b603e2fadbe85012493b5a7"}],"healthy":true},{"target":"https://hackclub.com","sample":2,"status_code":200,"protocol":"HTTP/2.0","remote_addr":"104.18.28.137:443","total_ms":307.528,"dns_ms":0.547,"tcp_connect_ms":28.767,"tls_handshake_ms":31.031,"server_wait_ms":247.028,"tls_version":"TLS 1.3","cipher_suite":"TLS_AES_128_GCM_SHA256","alpn":"h2","cert_days_left":41,"chain":[{"subject":"hackclub.com","issuer":"WE1","not_before":"2026-09-06T02:13:36Z","not_after":"2026-12-05T03:13:32Z","days_left":41,"sig_alg":"ECDSA-SHA256","key_alg":"ECDSA P-256","is_ca":false,"san_count":1,"sans":["hackclub.com"],"sha256":"2f858dc6498179fb6bbdb3fa544837586552b6f321841e703ae764a0d7528812"},{"subject":"WE1","issuer":"GTS Root R4","not_before":"2023-12-13T09:00:00Z","not_after":"2029-02-20T14:00:00Z","days_left":849,"sig_alg":"ECDSA-SHA384","key_alg":"ECDSA P-256","is_ca":true,"san_count":0,"sha256":"1dfc1605fbad358d8bc844f76d15203fac9ca5c1a79fd4857ffaf2864fbebf96"},{"subject":"GTS Root R4","issuer":"GlobalSign Root CA","not_before":"2023-11-15T03:43:21Z","not_after":"2028-01-28T00:00:42Z","days_left":460,"sig_alg":"SHA256-RSA","key_alg":"ECDSA P-384","is_ca":true,"san_count":0,"sha256":"76b27b80a58027dc3cf1da68dac17010ed93997d0b603e2fadbe85012493b5a7"}],"healthy":true},{"target":"https://hackclub.com","sample":3,"status_code":200,"protocol":"HTTP/2.0","remote_addr":"104.18.28.137:443","total_ms":274.48,"dns_ms":1.16,"tcp_connect_ms":25.696,"tls_handshake_ms":39.863,"server_wait_ms":207.55,"tls_version":"TLS 1.3","cipher_suite":"TLS_AES_128_GCM_SHA256","alpn":"h2","cert_days_left":41,"chain":[{"subject":"hackclub.com","issuer":"WE1","not_before":"2026-09-06T02:13:36Z","not_after":"2026-12-05T03:13:32Z","days_left":41,"sig_alg":"ECDSA-SHA256","key_alg":"ECDSA P-256","is_ca":false,"san_count":1,"sans":["hackclub.com"],"sha256":"2f858dc6498179fb6bbdb3fa544837586552b6f321841e703ae764a0d7528812"},{"subject":"WE1","issuer":"GTS Root R4","not_before":"2023-12-13T09:00:00Z","not_after":"2029-02-20T14:00:00Z","days_left":849,"sig_alg":"ECDSA-SHA384","key_alg":"ECDSA P-256","is_ca":true,"san_count":0,"sha256":"1dfc1605fbad358d8bc844f76d15203fac9ca5c1a79fd4857ffaf2864fbebf96"},{"subject":"GTS Root R4","issuer":"GlobalSign Root CA","not_before":"2023-11-15T03:43:21Z","not_after":"2028-01-28T00:00:42Z","days_left":460,"sig_alg":"SHA256-RSA","key_alg":"ECDSA P-384","is_ca":true,"san_count":0,"sha256":"76b27b80a58027dc3cf1da68dac17010ed93997d0b603e2fadbe85012493b5a7"}],"healthy":true},{"target":"https://hackclub.com","sample":4,"status_code":200,"protocol":"HTTP/2.0","remote_addr":"104.18.28.137:443","total_ms":251.833,"dns_ms":2.091,"tcp_connect_ms":30.74,"tls_handshake_ms":34.967,"server_wait_ms":183.719,"tls_version":"TLS 1.3","cipher_suite":"TLS_AES_128_GCM_SHA256","alpn":"h2","cert_days_left":41,"chain":[{"subject":"hackclub.com","issuer":"WE1","not_before":"2026-09-06T02:13:36Z","not_after":"2026-12-05T03:13:32Z","days_left":41,"sig_alg":"ECDSA-SHA256","key_alg":"ECDSA P-256","is_ca":false,"san_count":1,"sans":["hackclub.com"],"sha256":"2f858dc6498179fb6bbdb3fa544837586552b6f321841e703ae764a0d7528812"},{"subject":"WE1","issuer":"GTS Root R4","not_before":"2023-12-13T09:00:00Z","not_after":"2029-02-20T14:00:00Z","days_left":849,"sig_alg":"ECDSA-SHA384","key_alg":"ECDSA P-256","is_ca":true,"san_count":0,"sha256":"1dfc1605fbad358d8bc844f76d15203fac9ca5c1a79fd4857ffaf2864fbebf96"},{"subject":"GTS Root R4","issuer":"GlobalSign Root CA","not_before":"2023-11-15T03:43:21Z","not_after":"2028-01-28T00:00:42Z","days_left":460,"sig_alg":"SHA256-RSA","key_alg":"ECDSA P-384","is_ca":true,"san_count":0,"sha256":"76b27b80a58027dc3cf1da68dac17010ed93997d0b603e2fadbe85012493b5a7"}],"healthy":true},{"target":"https://hackclub.com","sample":5,"status_code":200,"protocol":"HTTP/2.0","remote_addr":"104.18.28.137:443","total_ms":293.197,"dns_ms":1.847,"tcp_connect_ms":26.388,"tls_handshake_ms":58.19,"server_wait_ms":206.438,"tls_version":"TLS 1.3","cipher_suite":"TLS_AES_128_GCM_SHA256","alpn":"h2","cert_days_left":41,"chain":[{"subject":"hackclub.com","issuer":"WE1","not_before":"2026-09-06T02:13:36Z","not_after":"2026-12-05T03:13:32Z","days_left":41,"sig_alg":"ECDSA-SHA256","key_alg":"ECDSA P-256","is_ca":false,"san_count":1,"sans":["hackclub.com"],"sha256":"2f858dc6498179fb6bbdb3fa544837586552b6f321841e703ae764a0d7528812"},{"subject":"WE1","issuer":"GTS Root R4","not_before":"2023-12-13T09:00:00Z","not_after":"2029-02-20T14:00:00Z","days_left":849,"sig_alg":"ECDSA-SHA384","key_alg":"ECDSA P-256","is_ca":true,"san_count":0,"sha256":"1dfc1605fbad358d8bc844f76d15203fac9ca5c1a79fd4857ffaf2864fbebf96"},{"subject":"GTS Root R4","issuer":"GlobalSign Root CA","not_before":"2023-11-15T03:43:21Z","not_after":"2028-01-28T00:00:42Z","days_left":460,"sig_alg":"SHA256-RSA","key_alg":"ECDSA P-384","is_ca":true,"san_count":0,"sha256":"76b27b80a58027dc3cf1da68dac17010ed93997d0b603e2fadbe85012493b5a7"}],"healthy":true},{"target":"https://github.com","sample":1,"status_code":200,"protocol":"HTTP/2.0","remote_addr":"140.82.113.4:443","total_ms":208.975,"dns_ms":39.404,"tcp_connect_ms":56.219,"tls_handshake_ms":56.605,"server_wait_ms":56.241,"tls_version":"TLS 1.3","cipher_suite":"TLS_AES_128_GCM_SHA256","alpn":"h2","cert_days_left":36,"chain":[{"subject":"github.com","issuer":"Sectigo Public Server Authentication CA DV E36","not_before":"2026-09-01T00:00:00Z","not_after":"2026-11-29T23:59:59Z","days_left":36,"sig_alg":"ECDSA-SHA256","key_alg":"ECDSA P-256","is_ca":false,"san_count":2,"sans":["github.com","www.github.com"],"sha256":"46b601ee08b418cf8a3a1ebfe670ba5ce43bb05a917fa8b2dd087a30471cfc63"},{"subject":"Sectigo Public Server Authentication CA DV E36","issuer":"Sectigo Public Server Authentication Root E46","not_before":"2021-03-22T00:00:00Z","not_after":"2036-03-21T23:59:59Z","days_left":3436,"sig_alg":"ECDSA-SHA384","key_alg":"ECDSA P-256","is_ca":true,"san_count":0,"sha256":"873f0ba80e3ac222656dfd04158cc15c2927d42d5d05f01dee4a47eb43a916df"},{"subject":"Sectigo Public Server Authentication Root E46","issuer":"USERTrust ECC Certification Authority","not_before":"2021-03-22T00:00:00Z","not_after":"2038-01-18T23:59:59Z","days_left":4104,"sig_alg":"ECDSA-SHA384","key_alg":"ECDSA P-384","is_ca":true,"san_count":0,"sha256":"ea6b89ed6907a209ff9188676fb164e7aced894b8996dfbe5ce5bbcc22de4ddd"}],"healthy":true},{"target":"https://github.com","sample":2,"status_code":200,"protocol":"HTTP/2.0","remote_addr":"140.82.113.4:443","total_ms":238.5,"dns_ms":1.258,"tcp_connect_ms":57.762,"tls_handshake_ms":63.219,"server_wait_ms":116.103,"tls_version":"TLS 1.3","cipher_suite":"TLS_AES_128_GCM_SHA256","alpn":"h2","cert_days_left":36,"chain":[{"subject":"github.com","issuer":"Sectigo Public Server Authentication CA DV E36","not_before":"2026-09-01T00:00:00Z","not_after":"2026-11-29T23:59:59Z","days_left":36,"sig_alg":"ECDSA-SHA256","key_alg":"ECDSA P-256","is_ca":false,"san_count":2,"sans":["github.com","www.github.com"],"sha256":"46b601ee08b418cf8a3a1ebfe670ba5ce43bb05a917fa8b2dd087a30471cfc63"},{"subject":"Sectigo Public Server Authentication CA DV E36","issuer":"Sectigo Public Server Authentication Root E46","not_before":"2021-03-22T00:00:00Z","not_after":"2036-03-21T23:59:59Z","days_left":3436,"sig_alg":"ECDSA-SHA384","key_alg":"ECDSA P-256","is_ca":true,"san_count":0,"sha256":"873f0ba80e3ac222656dfd04158cc15c2927d42d5d05f01dee4a47eb43a916df"},{"subject":"Sectigo Public Server Authentication Root E46","issuer":"USERTrust ECC Certification Authority","not_before":"2021-03-22T00:00:00Z","not_after":"2038-01-18T23:59:59Z","days_left":4104,"sig_alg":"ECDSA-SHA384","key_alg":"ECDSA P-384","is_ca":true,"san_count":0,"sha256":"ea6b89ed6907a209ff9188676fb164e7aced894b8996dfbe5ce5bbcc22de4ddd"}],"healthy":true},{"target":"https://github.com","sample":3,"status_code":200,"protocol":"HTTP/2.0","remote_addr":"140.82.113.4:443","total_ms":209.453,"dns_ms":1.95,"tcp_connect_ms":49.276,"tls_handshake_ms":57.543,"server_wait_ms":100.518,"tls_version":"TLS 1.3","cipher_suite":"TLS_AES_128_GCM_SHA256","alpn":"h2","cert_days_left":36,"chain":[{"subject":"github.com","issuer":"Sectigo Public Server Authentication CA DV E36","not_before":"2026-09-01T00:00:00Z","not_after":"2026-11-29T23:59:59Z","days_left":36,"sig_alg":"ECDSA-SHA256","key_alg":"ECDSA P-256","is_ca":false,"san_count":2,"sans":["github.com","www.github.com"],"sha256":"46b601ee08b418cf8a3a1ebfe670ba5ce43bb05a917fa8b2dd087a30471cfc63"},{"subject":"Sectigo Public Server Authentication CA DV E36","issuer":"Sectigo Public Server Authentication Root E46","not_before":"2021-03-22T00:00:00Z","not_after":"2036-03-21T23:59:59Z","days_left":3436,"sig_alg":"ECDSA-SHA384","key_alg":"ECDSA P-256","is_ca":true,"san_count":0,"sha256":"873f0ba80e3ac222656dfd04158cc15c2927d42d5d05f01dee4a47eb43a916df"},{"subject":"Sectigo Public Server Authentication Root E46","issuer":"USERTrust ECC Certification Authority","not_before":"2021-03-22T00:00:00Z","not_after":"2038-01-18T23:59:59Z","days_left":4104,"sig_alg":"ECDSA-SHA384","key_alg":"ECDSA P-384","is_ca":true,"san_count":0,"sha256":"ea6b89ed6907a209ff9188676fb164e7aced894b8996dfbe5ce5bbcc22de4ddd"}],"healthy":true},{"target":"https://github.com","sample":4,"status_code":200,"protocol":"HTTP/2.0","remote_addr":"140.82.113.4:443","total_ms":171.056,"dns_ms":1.413,"tcp_connect_ms":51.837,"tls_handshake_ms":64.738,"server_wait_ms":52.93,"tls_version":"TLS 1.3","cipher_suite":"TLS_AES_128_GCM_SHA256","alpn":"h2","cert_days_left":36,"chain":[{"subject":"github.com","issuer":"Sectigo Public Server Authentication CA DV E36","not_before":"2026-09-01T00:00:00Z","not_after":"2026-11-29T23:59:59Z","days_left":36,"sig_alg":"ECDSA-SHA256","key_alg":"ECDSA P-256","is_ca":false,"san_count":2,"sans":["github.com","www.github.com"],"sha256":"46b601ee08b418cf8a3a1ebfe670ba5ce43bb05a917fa8b2dd087a30471cfc63"},{"subject":"Sectigo Public Server Authentication CA DV E36","issuer":"Sectigo Public Server Authentication Root E46","not_before":"2021-03-22T00:00:00Z","not_after":"2036-03-21T23:59:59Z","days_left":3436,"sig_alg":"ECDSA-SHA384","key_alg":"ECDSA P-256","is_ca":true,"san_count":0,"sha256":"873f0ba80e3ac222656dfd04158cc15c2927d42d5d05f01dee4a47eb43a916df"},{"subject":"Sectigo Public Server Authentication Root E46","issuer":"USERTrust ECC Certification Authority","not_before":"2021-03-22T00:00:00Z","not_after":"2038-01-18T23:59:59Z","days_left":4104,"sig_alg":"ECDSA-SHA384","key_alg":"ECDSA P-384","is_ca":true,"san_count":0,"sha256":"ea6b89ed6907a209ff9188676fb164e7aced894b8996dfbe5ce5bbcc22de4ddd"}],"healthy":true},{"target":"https://github.com","sample":5,"status_code":200,"protocol":"HTTP/2.0","remote_addr":"140.82.113.4:443","total_ms":205.227,"dns_ms":2.086,"tcp_connect_ms":68.647,"tls_handshake_ms":69.131,"server_wait_ms":65.126,"tls_version":"TLS 1.3","cipher_suite":"TLS_AES_128_GCM_SHA256","alpn":"h2","cert_days_left":36,"chain":[{"subject":"github.com","issuer":"Sectigo Public Server Authentication CA DV E36","not_before":"2026-09-01T00:00:00Z","not_after":"2026-11-29T23:59:59Z","days_left":36,"sig_alg":"ECDSA-SHA256","key_alg":"ECDSA P-256","is_ca":false,"san_count":2,"sans":["github.com","www.github.com"],"sha256":"46b601ee08b418cf8a3a1ebfe670ba5ce43bb05a917fa8b2dd087a30471cfc63"},{"subject":"Sectigo Public Server Authentication CA DV E36","issuer":"Sectigo Public Server Authentication Root E46","not_before":"2021-03-22T00:00:00Z","not_after":"2036-03-21T23:59:59Z","days_left":3436,"sig_alg":"ECDSA-SHA384","key_alg":"ECDSA P-256","is_ca":true,"san_count":0,"sha256":"873f0ba80e3ac222656dfd04158cc15c2927d42d5d05f01dee4a47eb43a916df"},{"subject":"Sectigo Public Server Authentication Root E46","issuer":"USERTrust ECC Certification Authority","not_before":"2021-03-22T00:00:00Z","not_after":"2038-01-18T23:59:59Z","days_left":4104,"sig_alg":"ECDSA-SHA384","key_alg":"ECDSA P-384","is_ca":true,"san_count":0,"sha256":"ea6b89ed6907a209ff9188676fb164e7aced894b8996dfbe5ce5bbcc22de4ddd"}],"healthy":true},{"target":"https://cloudflare.com","sample":1,"status_code":301,"protocol":"HTTP/2.0","remote_addr":"104.16.133.229:443","total_ms":122.968,"dns_ms":39.917,"tcp_connect_ms":23.083,"tls_handshake_ms":34.617,"server_wait_ms":24.713,"tls_version":"TLS 1.3","cipher_suite":"TLS_AES_128_GCM_SHA256","alpn":"h2","cert_days_left":41,"chain":[{"subject":"cloudflare.com","issuer":"WE1","not_before":"2026-09-05T22:29:39Z","not_after":"2026-12-04T23:29:33Z","days_left":41,"sig_alg":"ECDSA-SHA256","key_alg":"ECDSA P-256","is_ca":false,"san_count":5,"sans":["cloudflare.com","ns.cloudflare.com","*.ns.cloudflare.com","*.secondary.cloudflare.com","secondary.cloudflare.com"],"sha256":"961034ebe73c0aab92ee5c127a4265b99abc36cdf0b53b82b10788e087a72a14"},{"subject":"WE1","issuer":"GTS Root R4","not_before":"2023-12-13T09:00:00Z","not_after":"2029-02-20T14:00:00Z","days_left":849,"sig_alg":"ECDSA-SHA384","key_alg":"ECDSA P-256","is_ca":true,"san_count":0,"sha256":"1dfc1605fbad358d8bc844f76d15203fac9ca5c1a79fd4857ffaf2864fbebf96"},{"subject":"GTS Root R4","issuer":"GlobalSign Root CA","not_before":"2023-11-15T03:43:21Z","not_after":"2028-01-28T00:00:42Z","days_left":460,"sig_alg":"SHA256-RSA","key_alg":"ECDSA P-384","is_ca":true,"san_count":0,"sha256":"76b27b80a58027dc3cf1da68dac17010ed93997d0b603e2fadbe85012493b5a7"}],"healthy":true},{"target":"https://cloudflare.com","sample":2,"status_code":301,"protocol":"HTTP/2.0","remote_addr":"104.16.133.229:443","total_ms":77.62,"dns_ms":1.593,"tcp_connect_ms":22.221,"tls_handshake_ms":25.587,"server_wait_ms":28.092,"tls_version":"TLS 1.3","cipher_suite":"TLS_AES_128_GCM_SHA256","alpn":"h2","cert_days_left":41,"chain":[{"subject":"cloudflare.com","issuer":"WE1","not_before":"2026-09-05T22:29:39Z","not_after":"2026-12-04T23:29:33Z","days_left":41,"sig_alg":"ECDSA-SHA256","key_alg":"ECDSA P-256","is_ca":false,"san_count":5,"sans":["cloudflare.com","ns.cloudflare.com","*.ns.cloudflare.com","*.secondary.cloudflare.com","secondary.cloudflare.com"],"sha256":"961034ebe73c0aab92ee5c127a4265b99abc36cdf0b53b82b10788e087a72a14"},{"subject":"WE1","issuer":"GTS Root R4","not_before":"2023-12-13T09:00:00Z","not_after":"2029-02-20T14:00:00Z","days_left":849,"sig_alg":"ECDSA-SHA384","key_alg":"ECDSA P-256","is_ca":true,"san_count":0,"sha256":"1dfc1605fbad358d8bc844f76d15203fac9ca5c1a79fd4857ffaf2864fbebf96"},{"subject":"GTS Root R4","issuer":"GlobalSign Root CA","not_before":"2023-11-15T03:43:21Z","not_after":"2028-01-28T00:00:42Z","days_left":460,"sig_alg":"SHA256-RSA","key_alg":"ECDSA P-384","is_ca":true,"san_count":0,"sha256":"76b27b80a58027dc3cf1da68dac17010ed93997d0b603e2fadbe85012493b5a7"}],"healthy":true},{"target":"https://cloudflare.com","sample":3,"status_code":301,"protocol":"HTTP/2.0","remote_addr":"104.16.133.229:443","total_ms":65.196,"dns_ms":1,"tcp_connect_ms":17.465,"tls_handshake_ms":20.793,"server_wait_ms":25.785,"tls_version":"TLS 1.3","cipher_suite":"TLS_AES_128_GCM_SHA256","alpn":"h2","cert_days_left":41,"chain":[{"subject":"cloudflare.com","issuer":"WE1","not_before":"2026-09-05T22:29:39Z","not_after":"2026-12-04T23:29:33Z","days_left":41,"sig_alg":"ECDSA-SHA256","key_alg":"ECDSA P-256","is_ca":false,"san_count":5,"sans":["cloudflare.com","ns.cloudflare.com","*.ns.cloudflare.com","*.secondary.cloudflare.com","secondary.cloudflare.com"],"sha256":"961034ebe73c0aab92ee5c127a4265b99abc36cdf0b53b82b10788e087a72a14"},{"subject":"WE1","issuer":"GTS Root R4","not_before":"2023-12-13T09:00:00Z","not_after":"2029-02-20T14:00:00Z","days_left":849,"sig_alg":"ECDSA-SHA384","key_alg":"ECDSA P-256","is_ca":true,"san_count":0,"sha256":"1dfc1605fbad358d8bc844f76d15203fac9ca5c1a79fd4857ffaf2864fbebf96"},{"subject":"GTS Root R4","issuer":"GlobalSign Root CA","not_before":"2023-11-15T03:43:21Z","not_after":"2028-01-28T00:00:42Z","days_left":460,"sig_alg":"SHA256-RSA","key_alg":"ECDSA P-384","is_ca":true,"san_count":0,"sha256":"76b27b80a58027dc3cf1da68dac17010ed93997d0b603e2fadbe85012493b5a7"}],"healthy":true},{"target":"https://cloudflare.com","sample":4,"status_code":301,"protocol":"HTTP/2.0","remote_addr":"104.16.133.229:443","total_ms":105.57,"dns_ms":1.571,"tcp_connect_ms":32.788,"tls_handshake_ms":35.597,"server_wait_ms":35.419,"tls_version":"TLS 1.3","cipher_suite":"TLS_AES_128_GCM_SHA256","alpn":"h2","cert_days_left":41,"chain":[{"subject":"cloudflare.com","issuer":"WE1","not_before":"2026-09-05T22:29:39Z","not_after":"2026-12-04T23:29:33Z","days_left":41,"sig_alg":"ECDSA-SHA256","key_alg":"ECDSA P-256","is_ca":false,"san_count":5,"sans":["cloudflare.com","ns.cloudflare.com","*.ns.cloudflare.com","*.secondary.cloudflare.com","secondary.cloudflare.com"],"sha256":"961034ebe73c0aab92ee5c127a4265b99abc36cdf0b53b82b10788e087a72a14"},{"subject":"WE1","issuer":"GTS Root R4","not_before":"2023-12-13T09:00:00Z","not_after":"2029-02-20T14:00:00Z","days_left":849,"sig_alg":"ECDSA-SHA384","key_alg":"ECDSA P-256","is_ca":true,"san_count":0,"sha256":"1dfc1605fbad358d8bc844f76d15203fac9ca5c1a79fd4857ffaf2864fbebf96"},{"subject":"GTS Root R4","issuer":"GlobalSign Root CA","not_before":"2023-11-15T03:43:21Z","not_after":"2028-01-28T00:00:42Z","days_left":460,"sig_alg":"SHA256-RSA","key_alg":"ECDSA P-384","is_ca":true,"san_count":0,"sha256":"76b27b80a58027dc3cf1da68dac17010ed93997d0b603e2fadbe85012493b5a7"}],"healthy":true},{"target":"https://cloudflare.com","sample":5,"status_code":301,"protocol":"HTTP/2.0","remote_addr":"104.16.133.229:443","total_ms":69.716,"dns_ms":1.156,"tcp_connect_ms":18.18,"tls_handshake_ms":24.877,"server_wait_ms":25.299,"tls_version":"TLS 1.3","cipher_suite":"TLS_AES_128_GCM_SHA256","alpn":"h2","cert_days_left":41,"chain":[{"subject":"cloudflare.com","issuer":"WE1","not_before":"2026-09-05T22:29:39Z","not_after":"2026-12-04T23:29:33Z","days_left":41,"sig_alg":"ECDSA-SHA256","key_alg":"ECDSA P-256","is_ca":false,"san_count":5,"sans":["cloudflare.com","ns.cloudflare.com","*.ns.cloudflare.com","*.secondary.cloudflare.com","secondary.cloudflare.com"],"sha256":"961034ebe73c0aab92ee5c127a4265b99abc36cdf0b53b82b10788e087a72a14"},{"subject":"WE1","issuer":"GTS Root R4","not_before":"2023-12-13T09:00:00Z","not_after":"2029-02-20T14:00:00Z","days_left":849,"sig_alg":"ECDSA-SHA384","key_alg":"ECDSA P-256","is_ca":true,"san_count":0,"sha256":"1dfc1605fbad358d8bc844f76d15203fac9ca5c1a79fd4857ffaf2864fbebf96"},{"subject":"GTS Root R4","issuer":"GlobalSign Root CA","not_before":"2023-11-15T03:43:21Z","not_after":"2028-01-28T00:00:42Z","days_left":460,"sig_alg":"SHA256-RSA","key_alg":"ECDSA P-384","is_ca":true,"san_count":0,"sha256":"76b27b80a58027dc3cf1da68dac17010ed93997d0b603e2fadbe85012493b5a7"}],"healthy":true},{"target":"https://pkg.go.dev","sample":1,"status_code":200,"protocol":"HTTP/2.0","remote_addr":"34.149.140.181:443","total_ms":266.741,"dns_ms":155.212,"tcp_connect_ms":16.53,"tls_handshake_ms":25.034,"server_wait_ms":69.672,"tls_version":"TLS 1.3","cipher_suite":"TLS_AES_128_GCM_SHA256","alpn":"h2","cert_days_left":86,"chain":[{"subject":"pkg.go.dev","issuer":"WR3","not_before":"2026-10-21T00:51:13Z","not_after":"2027-01-19T01:45:47Z","days_left":86,"sig_alg":"SHA256-RSA","key_alg":"RSA 2048","is_ca":false,"san_count":1,"sans":["pkg.go.dev"],"sha256":"096be356a41bf788e511dea834705abc932320f47dba94d40fcfee39f5ad7648"},{"subject":"WR3","issuer":"GTS Root R1","not_before":"2023-12-13T09:00:00Z","not_after":"2029-02-20T14:00:00Z","days_left":849,"sig_alg":"SHA256-RSA","key_alg":"RSA 2048","is_ca":true,"san_count":0,"sha256":"2fe357db13751ff9160e87354975b3407498f41c9bd16a48657866e6e5a9b4c7"},{"subject":"GTS Root R1","issuer":"GlobalSign Root CA","not_before":"2020-06-19T00:00:42Z","not_after":"2028-01-28T00:00:42Z","days_left":460,"sig_alg":"SHA256-RSA","key_alg":"RSA 4096","is_ca":true,"san_count":0,"sha256":"3ee0278df71fa3c125c4cd487f01d774694e6fc57e0cd94c24efd769133918e5"}],"healthy":true},{"target":"https://pkg.go.dev","sample":2,"status_code":200,"protocol":"HTTP/2.0","remote_addr":"34.149.140.181:443","total_ms":118.985,"dns_ms":0.591,"tcp_connect_ms":19.866,"tls_handshake_ms":25.295,"server_wait_ms":73.035,"tls_version":"TLS 1.3","cipher_suite":"TLS_AES_128_GCM_SHA256","alpn":"h2","cert_days_left":86,"chain":[{"subject":"pkg.go.dev","issuer":"WR3","not_before":"2026-10-21T00:51:13Z","not_after":"2027-01-19T01:45:47Z","days_left":86,"sig_alg":"SHA256-RSA","key_alg":"RSA 2048","is_ca":false,"san_count":1,"sans":["pkg.go.dev"],"sha256":"096be356a41bf788e511dea834705abc932320f47dba94d40fcfee39f5ad7648"},{"subject":"WR3","issuer":"GTS Root R1","not_before":"2023-12-13T09:00:00Z","not_after":"2029-02-20T14:00:00Z","days_left":849,"sig_alg":"SHA256-RSA","key_alg":"RSA 2048","is_ca":true,"san_count":0,"sha256":"2fe357db13751ff9160e87354975b3407498f41c9bd16a48657866e6e5a9b4c7"},{"subject":"GTS Root R1","issuer":"GlobalSign Root CA","not_before":"2020-06-19T00:00:42Z","not_after":"2028-01-28T00:00:42Z","days_left":460,"sig_alg":"SHA256-RSA","key_alg":"RSA 4096","is_ca":true,"san_count":0,"sha256":"3ee0278df71fa3c125c4cd487f01d774694e6fc57e0cd94c24efd769133918e5"}],"healthy":true},{"target":"https://pkg.go.dev","sample":3,"status_code":200,"protocol":"HTTP/2.0","remote_addr":"34.149.140.181:443","total_ms":123.155,"dns_ms":1.591,"tcp_connect_ms":20.584,"tls_handshake_ms":23.858,"server_wait_ms":76.912,"tls_version":"TLS 1.3","cipher_suite":"TLS_AES_128_GCM_SHA256","alpn":"h2","cert_days_left":86,"chain":[{"subject":"pkg.go.dev","issuer":"WR3","not_before":"2026-10-21T00:51:13Z","not_after":"2027-01-19T01:45:47Z","days_left":86,"sig_alg":"SHA256-RSA","key_alg":"RSA 2048","is_ca":false,"san_count":1,"sans":["pkg.go.dev"],"sha256":"096be356a41bf788e511dea834705abc932320f47dba94d40fcfee39f5ad7648"},{"subject":"WR3","issuer":"GTS Root R1","not_before":"2023-12-13T09:00:00Z","not_after":"2029-02-20T14:00:00Z","days_left":849,"sig_alg":"SHA256-RSA","key_alg":"RSA 2048","is_ca":true,"san_count":0,"sha256":"2fe357db13751ff9160e87354975b3407498f41c9bd16a48657866e6e5a9b4c7"},{"subject":"GTS Root R1","issuer":"GlobalSign Root CA","not_before":"2020-06-19T00:00:42Z","not_after":"2028-01-28T00:00:42Z","days_left":460,"sig_alg":"SHA256-RSA","key_alg":"RSA 4096","is_ca":true,"san_count":0,"sha256":"3ee0278df71fa3c125c4cd487f01d774694e6fc57e0cd94c24efd769133918e5"}],"healthy":true},{"target":"https://pkg.go.dev","sample":4,"status_code":200,"protocol":"HTTP/2.0","remote_addr":"34.149.140.181:443","total_ms":250.082,"dns_ms":1.283,"tcp_connect_ms":20.154,"tls_handshake_ms":23.78,"server_wait_ms":204.643,"tls_version":"TLS 1.3","cipher_suite":"TLS_AES_128_GCM_SHA256","alpn":"h2","cert_days_left":86,"chain":[{"subject":"pkg.go.dev","issuer":"WR3","not_before":"2026-10-21T00:51:13Z","not_after":"2027-01-19T01:45:47Z","days_left":86,"sig_alg":"SHA256-RSA","key_alg":"RSA 2048","is_ca":false,"san_count":1,"sans":["pkg.go.dev"],"sha256":"096be356a41bf788e511dea834705abc932320f47dba94d40fcfee39f5ad7648"},{"subject":"WR3","issuer":"GTS Root R1","not_before":"2023-12-13T09:00:00Z","not_after":"2029-02-20T14:00:00Z","days_left":849,"sig_alg":"SHA256-RSA","key_alg":"RSA 2048","is_ca":true,"san_count":0,"sha256":"2fe357db13751ff9160e87354975b3407498f41c9bd16a48657866e6e5a9b4c7"},{"subject":"GTS Root R1","issuer":"GlobalSign Root CA","not_before":"2020-06-19T00:00:42Z","not_after":"2028-01-28T00:00:42Z","days_left":460,"sig_alg":"SHA256-RSA","key_alg":"RSA 4096","is_ca":true,"san_count":0,"sha256":"3ee0278df71fa3c125c4cd487f01d774694e6fc57e0cd94c24efd769133918e5"}],"healthy":true},{"target":"https://pkg.go.dev","sample":5,"status_code":200,"protocol":"HTTP/2.0","remote_addr":"34.149.140.181:443","total_ms":112.384,"dns_ms":1.939,"tcp_connect_ms":17.924,"tls_handshake_ms":28.953,"server_wait_ms":63.28,"tls_version":"TLS 1.3","cipher_suite":"TLS_AES_128_GCM_SHA256","alpn":"h2","cert_days_left":86,"chain":[{"subject":"pkg.go.dev","issuer":"WR3","not_before":"2026-10-21T00:51:13Z","not_after":"2027-01-19T01:45:47Z","days_left":86,"sig_alg":"SHA256-RSA","key_alg":"RSA 2048","is_ca":false,"san_count":1,"sans":["pkg.go.dev"],"sha256":"096be356a41bf788e511dea834705abc932320f47dba94d40fcfee39f5ad7648"},{"subject":"WR3","issuer":"GTS Root R1","not_before":"2023-12-13T09:00:00Z","not_after":"2029-02-20T14:00:00Z","days_left":849,"sig_alg":"SHA256-RSA","key_alg":"RSA 2048","is_ca":true,"san_count":0,"sha256":"2fe357db13751ff9160e87354975b3407498f41c9bd16a48657866e6e5a9b4c7"},{"subject":"GTS Root R1","issuer":"GlobalSign Root CA","not_before":"2020-06-19T00:00:42Z","not_after":"2028-01-28T00:00:42Z","days_left":460,"sig_alg":"SHA256-RSA","key_alg":"RSA 4096","is_ca":true,"san_count":0,"sha256":"3ee0278df71fa3c125c4cd487f01d774694e6fc57e0cd94c24efd769133918e5"}],"healthy":true},{"target":"https://go.dev","sample":1,"status_code":200,"protocol":"HTTP/2.0","remote_addr":"216.239.34.21:443","total_ms":181.715,"dns_ms":81.355,"tcp_connect_ms":15.362,"tls_handshake_ms":33.123,"server_wait_ms":51.383,"tls_version":"TLS 1.3","cipher_suite":"TLS_AES_128_GCM_SHA256","alpn":"h2","cert_days_left":56,"chain":[{"subject":"go.dev","issuer":"WR3","not_before":"2026-09-21T05:40:16Z","not_after":"2026-12-20T06:28:06Z","days_left":56,"sig_alg":"SHA256-RSA","key_alg":"RSA 2048","is_ca":false,"san_count":1,"sans":["go.dev"],"sha256":"cae617e6a8183759369e85e0365440d20abfb26572b293b21d243f82f0acf704"},{"subject":"WR3","issuer":"GTS Root R1","not_before":"2023-12-13T09:00:00Z","not_after":"2029-02-20T14:00:00Z","days_left":849,"sig_alg":"SHA256-RSA","key_alg":"RSA 2048","is_ca":true,"san_count":0,"sha256":"2fe357db13751ff9160e87354975b3407498f41c9bd16a48657866e6e5a9b4c7"},{"subject":"GTS Root R1","issuer":"GlobalSign Root CA","not_before":"2020-06-19T00:00:42Z","not_after":"2028-01-28T00:00:42Z","days_left":460,"sig_alg":"SHA256-RSA","key_alg":"RSA 4096","is_ca":true,"san_count":0,"sha256":"3ee0278df71fa3c125c4cd487f01d774694e6fc57e0cd94c24efd769133918e5"}],"healthy":true},{"target":"https://go.dev","sample":2,"status_code":200,"protocol":"HTTP/2.0","remote_addr":"216.239.34.21:443","total_ms":183.518,"dns_ms":1.304,"tcp_connect_ms":16.19,"tls_handshake_ms":29.696,"server_wait_ms":136.162,"tls_version":"TLS 1.3","cipher_suite":"TLS_AES_128_GCM_SHA256","alpn":"h2","cert_days_left":56,"chain":[{"subject":"go.dev","issuer":"WR3","not_before":"2026-09-21T05:40:16Z","not_after":"2026-12-20T06:28:06Z","days_left":56,"sig_alg":"SHA256-RSA","key_alg":"RSA 2048","is_ca":false,"san_count":1,"sans":["go.dev"],"sha256":"cae617e6a8183759369e85e0365440d20abfb26572b293b21d243f82f0acf704"},{"subject":"WR3","issuer":"GTS Root R1","not_before":"2023-12-13T09:00:00Z","not_after":"2029-02-20T14:00:00Z","days_left":849,"sig_alg":"SHA256-RSA","key_alg":"RSA 2048","is_ca":true,"san_count":0,"sha256":"2fe357db13751ff9160e87354975b3407498f41c9bd16a48657866e6e5a9b4c7"},{"subject":"GTS Root R1","issuer":"GlobalSign Root CA","not_before":"2020-06-19T00:00:42Z","not_after":"2028-01-28T00:00:42Z","days_left":460,"sig_alg":"SHA256-RSA","key_alg":"RSA 4096","is_ca":true,"san_count":0,"sha256":"3ee0278df71fa3c125c4cd487f01d774694e6fc57e0cd94c24efd769133918e5"}],"healthy":true},{"target":"https://go.dev","sample":3,"status_code":200,"protocol":"HTTP/2.0","remote_addr":"216.239.34.21:443","total_ms":101.445,"dns_ms":2.037,"tcp_connect_ms":15.489,"tls_handshake_ms":35.003,"server_wait_ms":48.737,"tls_version":"TLS 1.3","cipher_suite":"TLS_AES_128_GCM_SHA256","alpn":"h2","cert_days_left":56,"chain":[{"subject":"go.dev","issuer":"WR3","not_before":"2026-09-21T05:40:16Z","not_after":"2026-12-20T06:28:06Z","days_left":56,"sig_alg":"SHA256-RSA","key_alg":"RSA 2048","is_ca":false,"san_count":1,"sans":["go.dev"],"sha256":"cae617e6a8183759369e85e0365440d20abfb26572b293b21d243f82f0acf704"},{"subject":"WR3","issuer":"GTS Root R1","not_before":"2023-12-13T09:00:00Z","not_after":"2029-02-20T14:00:00Z","days_left":849,"sig_alg":"SHA256-RSA","key_alg":"RSA 2048","is_ca":true,"san_count":0,"sha256":"2fe357db13751ff9160e87354975b3407498f41c9bd16a48657866e6e5a9b4c7"},{"subject":"GTS Root R1","issuer":"GlobalSign Root CA","not_before":"2020-06-19T00:00:42Z","not_after":"2028-01-28T00:00:42Z","days_left":460,"sig_alg":"SHA256-RSA","key_alg":"RSA 4096","is_ca":true,"san_count":0,"sha256":"3ee0278df71fa3c125c4cd487f01d774694e6fc57e0cd94c24efd769133918e5"}],"healthy":true},{"target":"https://go.dev","sample":4,"status_code":200,"protocol":"HTTP/2.0","remote_addr":"216.239.34.21:443","total_ms":103.615,"dns_ms":1.039,"tcp_connect_ms":17.274,"tls_handshake_ms":34.196,"server_wait_ms":50.922,"tls_version":"TLS 1.3","cipher_suite":"TLS_AES_128_GCM_SHA256","alpn":"h2","cert_days_left":56,"chain":[{"subject":"go.dev","issuer":"WR3","not_before":"2026-09-21T05:40:16Z","not_after":"2026-12-20T06:28:06Z","days_left":56,"sig_alg":"SHA256-RSA","key_alg":"RSA 2048","is_ca":false,"san_count":1,"sans":["go.dev"],"sha256":"cae617e6a8183759369e85e0365440d20abfb26572b293b21d243f82f0acf704"},{"subject":"WR3","issuer":"GTS Root R1","not_before":"2023-12-13T09:00:00Z","not_after":"2029-02-20T14:00:00Z","days_left":849,"sig_alg":"SHA256-RSA","key_alg":"RSA 2048","is_ca":true,"san_count":0,"sha256":"2fe357db13751ff9160e87354975b3407498f41c9bd16a48657866e6e5a9b4c7"},{"subject":"GTS Root R1","issuer":"GlobalSign Root CA","not_before":"2020-06-19T00:00:42Z","not_after":"2028-01-28T00:00:42Z","days_left":460,"sig_alg":"SHA256-RSA","key_alg":"RSA 4096","is_ca":true,"san_count":0,"sha256":"3ee0278df71fa3c125c4cd487f01d774694e6fc57e0cd94c24efd769133918e5"}],"healthy":true},{"target":"https://go.dev","sample":5,"status_code":200,"protocol":"HTTP/2.0","remote_addr":"216.239.34.21:443","total_ms":106.33,"dns_ms":0.864,"tcp_connect_ms":16.22,"tls_handshake_ms":37.328,"server_wait_ms":51.802,"tls_version":"TLS 1.3","cipher_suite":"TLS_AES_128_GCM_SHA256","alpn":"h2","cert_days_left":56,"chain":[{"subject":"go.dev","issuer":"WR3","not_before":"2026-09-21T05:40:16Z","not_after":"2026-12-20T06:28:06Z","days_left":56,"sig_alg":"SHA256-RSA","key_alg":"RSA 2048","is_ca":false,"san_count":1,"sans":["go.dev"],"sha256":"cae617e6a8183759369e85e0365440d20abfb26572b293b21d243f82f0acf704"},{"subject":"WR3","issuer":"GTS Root R1","not_before":"2023-12-13T09:00:00Z","not_after":"2029-02-20T14:00:00Z","days_left":849,"sig_alg":"SHA256-RSA","key_alg":"RSA 2048","is_ca":true,"san_count":0,"sha256":"2fe357db13751ff9160e87354975b3407498f41c9bd16a48657866e6e5a9b4c7"},{"subject":"GTS Root R1","issuer":"GlobalSign Root CA","not_before":"2020-06-19T00:00:42Z","not_after":"2028-01-28T00:00:42Z","days_left":460,"sig_alg":"SHA256-RSA","key_alg":"RSA 4096","is_ca":true,"san_count":0,"sha256":"3ee0278df71fa3c125c4cd487f01d774694e6fc57e0cd94c24efd769133918e5"}],"healthy":true}],"ascii":"\u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510\n\u2502 goship pulse v1.1 | 25/25 healthy | n=25 | p50 181.7 | p90 285.7 | p95 304.7 | p99 380.0 | max 402.9 ms               \u2502\n\u251c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2524\n\u2502 target                   \u2502 code \u2502 dns     \u2502 tcp     \u2502 tls     \u2502 ttfb    \u2502 total   \u2502 cert   \u2502 waterfall                \u2502\n\u251c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u253c\u2500\u2500\u2500\u2500\u2500\u2500\u253c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u253c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u253c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u253c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u253c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u253c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u253c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2524\n\u2502 hackclub.com             \u2502 200  \u2502 1.8     \u2502 26.4    \u2502 58.2    \u2502 206.4   \u2502 293.2   \u2502 41d    \u2502 \u2592\u2592\u2593\u2593\u2593\u2593\u2593\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588 \u2502\n\u2502 github.com               \u2502 200  \u2502 39.4    \u2502 56.2    \u2502 56.6    \u2502 56.2    \u2502 209.0   \u2502 36d    \u2502 \u2591\u2591\u2591\u2592\u2592\u2592\u2592\u2592\u2593\u2593\u2593\u2593\u2588\u2588\u2588\u2588\u2588        \u2502\n\u2502 cloudflare.com           \u2502 301  \u2502 1.6     \u2502 22.2    \u2502 25.6    \u2502 28.1    \u2502 77.6    \u2502 41d    \u2502 \u2592\u2592\u2593\u2593\u2588\u2588                   \u2502\n\u2502 pkg.go.dev               \u2502 200  \u2502 1.6     \u2502 20.6    \u2502 23.9    \u2502 76.9    \u2502 123.2   \u2502 86d    \u2502 \u2592\u2592\u2593\u2593\u2588\u2588\u2588\u2588\u2588\u2588               \u2502\n\u2502 go.dev                   \u2502 200  \u2502 0.9     \u2502 16.2    \u2502 37.3    \u2502 51.8    \u2502 106.3   \u2502 56d    \u2502 \u2592\u2593\u2593\u2593\u2588\u2588\u2588\u2588\u2588                \u2502\n\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518\nbar glyphs  \u2591 dns  \u2592 tcp  \u2593 tls  \u2588 ttfb   full scale 293.2 ms\n"}</script>
 <script src="analysis.js"></script>
+<script src="slo-lab.js"></script>
 <script>
 "use strict";
 
@@ -1088,7 +1174,7 @@ function applyReport(report, targetsUsed) {
   state.reportTargets = targetsUsed || [];
   state.groups = groupReport(report);
   if (!state.groups.some((g) => g.target === state.selected)) state.selected = state.groups.length ? state.groups[0].target : null;
-  renderReadouts(); renderWaterfall(); renderHistogram(); renderInspector(); renderExport(); renderFleetAnalysis();
+  renderReadouts(); renderWaterfall(); renderHistogram(); renderInspector(); renderExport(); renderFleetAnalysis(); renderSloLab();
 }
 
 async function run() {
@@ -1124,6 +1210,254 @@ function startClock() {
   tick(); setInterval(tick, 1000);
 }
 
+/* ---------- SLO and incident replay lab (pure engine in slo-lab.js) ---------- */
+const LAB = window.GoshipSloLab || null;
+const labState = { profile: "healthy-edge", width: 25, sloBasis: "p99", budgetMs: 300, factor: 1.5 };
+let labReady = false;
+
+const LAB_PHASE_COLORS = { dns: "var(--dns)", tcp: "var(--tcp)", tls: "var(--tls)", ttfb: "var(--ttfb)", other: "#55533f" };
+
+function labReport() {
+  if (labState.profile === LAB.DASHBOARD_ID) return state.report;
+  return LAB.profileReport(labState.profile);
+}
+
+function syncLabHash() {
+  const hash = LAB.encodeHash(labState);
+  try { history.replaceState(null, "", location.pathname + location.search + hash); } catch { /* file or opaque origins */ }
+}
+
+function labSay(text, isErr) {
+  const s = $("#slExportStatus");
+  s.className = "status" + (isErr ? " err" : "");
+  s.textContent = text;
+}
+
+function downloadText(name, text, mime) {
+  const blob = new Blob([text], { type: mime || "text/plain" });
+  const a = el("a", { href: URL.createObjectURL(blob), download: name });
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+function renderLabProfiles() {
+  const box = clear($("#slProfiles"));
+  LAB.PROFILE_LIST.forEach((p) => {
+    box.append(el("button", { type: "button", class: "pick", "aria-pressed": String(labState.profile === p.id),
+      onclick: () => { labState.profile = p.id; syncLabHash(); renderSloLab(); } }, p.label));
+  });
+  box.append(el("button", { type: "button", class: "pick", "aria-pressed": String(labState.profile === LAB.DASHBOARD_ID),
+    onclick: () => { labState.profile = LAB.DASHBOARD_ID; syncLabHash(); renderSloLab(); } }, "Dashboard fixture"));
+}
+
+function renderLabCompare(rows) {
+  $("#slSloHead").textContent = "SLO " + labState.sloBasis + " <= " + labState.budgetMs + " ms";
+  const body = clear($("#slCompare tbody"));
+  rows.forEach((r) => {
+    const tr = el("tr", { tabindex: 0, role: "button", "aria-pressed": String(r.id === labState.profile),
+      "aria-label": r.label + ", select to chart",
+      onclick: () => { labState.profile = r.id; syncLabHash(); renderSloLab(); },
+      onkeydown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); labState.profile = r.id; syncLabHash(); renderSloLab(); } } });
+    const an = r.anomalies;
+    tr.append(
+      el("td", {}, r.label),
+      el("td", {}, String(r.probes)),
+      el("td", {}, r.healthyPct + "%"),
+      el("td", {}, ms(r.p50_ms)),
+      el("td", {}, ms(r.p95_ms)),
+      el("td", {}, ms(r.p99_ms)),
+      el("td", {}, r.phase.dominant),
+      el("td", {}, String(r.jitter.worst)),
+      el("td", {}, `${an.total} (te ${an.transport_error} lo ${an.latency_outlier} td ${an.tls_dominant} ce ${an.cert_expiring})`),
+      el("td", {}, r.cert.observed ? String(r.cert.minDays) + "d" : "n/a"),
+      el("td", { class: r.slo.pass ? "slo-pass" : "slo-fail" }, r.slo.pass ? "pass" : "fail"));
+    body.append(tr);
+  });
+}
+
+function renderLabWaterfall(report) {
+  const mount = clear($("#slWfMount"));
+  const model = LAB.waterfallModel(report);
+  if (!model.rows.length) { mount.append(el("div", { class: "empty" }, "No samples in this profile.")); return; }
+  const W = 640, labelW = 150, x0 = labelW + 6, x1 = W - 92, rowH = 34, top = 30, H = top + model.rows.length * rowH + 12;
+  const scale = model.maxTotal > 0 ? model.maxTotal * 1.02 : 1;
+  const X = (v) => x0 + (v / scale) * (x1 - x0);
+  const svg = sv("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Stacked transport phase waterfall per endpoint" });
+  const defs = sv("defs", {}, sv("pattern", { id: "slHatch", width: 6, height: 6, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" },
+    sv("rect", { width: 6, height: 6, fill: "#14130f" }), sv("rect", { width: 3, height: 6, fill: "#55533f" })));
+  svg.append(defs);
+  svg.append(sv("text", { x: x0, y: 16, fill: "#a09a84", "font-size": 12 }, `median sample per endpoint, full scale ${ms(model.maxTotal)} ms`));
+  model.rows.forEach((r, i) => {
+    const y = top + i * rowH;
+    const row = sv("g", { class: "wf-row", tabindex: 0, role: "img",
+      "aria-label": r.error ? `${r.label}, failed, ${r.error}` : `${r.label}, total ${ms(r.total_ms)} milliseconds`,
+      onmousemove: (e) => r.error ? showTip(e, r.label, [["error", r.error]]) : showTip(e, r.label,
+        [...r.segments.map((s) => [s.label, s.ms + " ms", LAB_PHASE_COLORS[s.key]]), ["Other", r.other_ms + " ms"], ["Total", r.total_ms + " ms"]],
+        `${r.samples} completed probes`),
+      onmouseleave: hideTip, onblur: hideTip });
+    row.append(sv("rect", { class: "row-frame", x: 4, y: y - 2, width: W - 8, height: rowH - 6, rx: 4, fill: "transparent", stroke: "transparent" }));
+    row.append(sv("text", { x: 12, y: y + 15, fill: "#ece5cf", "font-size": 11.5, "font-weight": 700 }, clip(r.label, 17)));
+    if (r.error) {
+      row.append(sv("text", { x: x0 + 4, y: y + 15, fill: "#ff6a5c", "font-size": 11.5 }, clip(r.error, 60)));
+    } else {
+      r.segments.forEach((s) => {
+        const xa = X(s.start_ms), xb = X(s.end_ms), w = Math.max(1, xb - xa - 0.5);
+        row.append(sv("rect", { x: xa, y: y + 2, width: w, height: 16, rx: 1.5, fill: LAB_PHASE_COLORS[s.key] }));
+      });
+      if (r.other_ms > 0) row.append(sv("rect", { x: X(r.total_ms - r.other_ms), y: y + 2, width: Math.max(1, X(r.total_ms) - X(r.total_ms - r.other_ms) - 0.5), height: 16, rx: 1.5, fill: "url(#slHatch)" }));
+      row.append(sv("text", { x: Math.min(W - 6, X(r.total_ms) + 6), y: y + 15, fill: "#ece5cf", "font-size": 11.5, "font-weight": 700 }, ms(r.total_ms)));
+    }
+    svg.append(row);
+  });
+  mount.append(svg);
+}
+
+function renderLabCdf(report) {
+  const mount = clear($("#slCdfMount"));
+  const totals = LAB.sortedTotals(report);
+  const model = LAB.empiricalCdf(totals, labState.budgetMs);
+  if (!model.n) { mount.append(el("div", { class: "empty" }, "No completed samples in this profile.")); return; }
+  const W = 460, H = 320, L = 46, R = 18, T = 56, B = 44;
+  const hi = Math.max(model.max, model.slo ? model.slo.x : 0) * 1.04;
+  const sc = niceScale(hi, 5);
+  const X = (v) => L + (v / sc.top) * (W - L - R), Y = (f) => H - B - f * (H - B - T);
+  const svg = sv("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Empirical latency CDF with percentile and SLO markers" });
+  [0, 0.25, 0.5, 0.75, 1].forEach((f) => {
+    svg.append(sv("line", { x1: L, x2: W - R, y1: Y(f), y2: Y(f), stroke: "#2d2c23" }),
+      sv("text", { x: L - 6, y: Y(f) + 4, fill: "#a09a84", "font-size": 11, "text-anchor": "end" }, Math.round(f * 100) + "%"));
+  });
+  sc.ticks.forEach((t) => {
+    const x = X(t);
+    if (x < L - 1 || x > W - R + 1) return;
+    svg.append(sv("line", { x1: x, x2: x, y1: H - B, y2: H - B + 5, stroke: "#a09a84" }),
+      sv("text", { x: x, y: H - B + 18, fill: "#a09a84", "font-size": 11, "text-anchor": "middle" }, String(t)));
+  });
+  svg.append(sv("text", { x: (L + W - R) / 2, y: H - 6, fill: "#a09a84", "font-size": 11, "text-anchor": "middle" }, "total latency, ms"),
+    sv("text", { x: L, y: T - 8, fill: "#a09a84", "font-size": 11 }, "share of " + model.n + " samples at or below"));
+
+  let d = "";
+  model.points.forEach((p, i) => {
+    const x = X(p.x), y = Y(p.y);
+    if (i === 0) d = `M ${L} ${Y(0)} L ${x} ${Y(0)} L ${x} ${y}`;
+    else {
+      const prev = model.points[i - 1];
+      d += ` L ${x} ${Y(prev.y)} L ${x} ${y}`;
+    }
+  });
+  d += ` L ${X(model.max)} ${Y(1)}`;
+  svg.append(sv("path", { d, fill: "none", stroke: "var(--dns)", "stroke-width": 2.2, "stroke-linejoin": "round" }));
+  svg.append(sv("line", { x1: L, x2: W - R, y1: H - B, y2: H - B, stroke: "#a09a84", "stroke-width": 1.5 }));
+
+  const markColors = { p50: "#3cc4ab", p95: "#f2c14e", p99: "#ff6a3d" };
+  model.markers.forEach((m) => {
+    const x = X(m.x), c = markColors[m.name] || "#ece5cf";
+    const g = sv("g", { class: "cdf-mark", tabindex: 0, role: "img",
+      "aria-label": `${m.name} at ${ms(m.x)} milliseconds, ${(m.y * 100).toFixed(0)} percent of samples`,
+      onmousemove: (e) => showTip(e, m.name, [["latency", ms(m.x) + " ms"], ["share", (m.y * 100).toFixed(1) + "%"]]),
+      onmouseleave: hideTip, onblur: hideTip });
+    g.append(sv("title", {}, `${m.name} ${ms(m.x)} ms`));
+    g.append(sv("line", { class: "mark-line", x1: x, x2: x, y1: T - 6, y2: H - B, stroke: c, "stroke-width": 2, "stroke-dasharray": "4 3" }));
+    g.append(sv("circle", { cx: x, cy: Y(m.y), r: 4, fill: c }));
+    g.append(sv("text", { x: Math.min(W - R - 14, Math.max(L + 14, x)), y: T - 12 - (m.name === "p95" ? 13 : 0), fill: c, "font-size": 11, "font-weight": 700, "text-anchor": "middle" }, m.name));
+    svg.append(g);
+  });
+  if (model.slo) {
+    const x = X(model.slo.x);
+    const g = sv("g", { class: "cdf-mark", tabindex: 0, role: "img",
+      "aria-label": `SLO ${labState.sloBasis} budget ${ms(model.slo.x)} milliseconds, ${(model.slo.y * 100).toFixed(1)} percent of samples inside`,
+      onmousemove: (e) => showTip(e, "SLO ceiling", [["budget", ms(model.slo.x) + " ms"], ["inside", (model.slo.y * 100).toFixed(1) + "%"]]),
+      onmouseleave: hideTip, onblur: hideTip });
+    g.append(sv("title", {}, `SLO ${ms(model.slo.x)} ms`));
+    g.append(sv("line", { class: "mark-line", x1: x, x2: x, y1: T - 6, y2: H - B, stroke: "#ff6a5c", "stroke-width": 2.4 }));
+    g.append(sv("circle", { cx: x, cy: Y(model.slo.y), r: 5, fill: "none", stroke: "#ff6a5c", "stroke-width": 2 }));
+    g.append(sv("text", { x: Math.min(W - R - 14, Math.max(L + 14, x)), y: T - 12, fill: "#ff6a5c", "font-size": 11, "font-weight": 700, "text-anchor": "middle" }, "SLO"));
+    svg.append(g);
+  }
+  mount.append(svg);
+}
+
+function renderSloLab() {
+  if (!LAB || !labReady) return;
+  const rows = LAB.comparator(labState, state.report);
+  renderLabProfiles();
+  renderLabCompare(rows);
+  const report = labReport();
+  if (report) { renderLabWaterfall(report); renderLabCdf(report); }
+  else { clear($("#slWfMount")).append(el("div", { class: "empty" }, "No report yet.")); clear($("#slCdfMount")).append(el("div", { class: "empty" }, "No report yet.")); }
+  const bundle = LAB.auditBundle(labState, state.report);
+  $("#slDigest").textContent = bundle.digest;
+  $("#slMeta").textContent = rows.length + " profiles, " + (report ? report.count : 0) + " probes in view";
+}
+
+function runLabSelfTests() {
+  const results = LAB.selfTests();
+  const passing = results.filter((t) => t.pass).length;
+  $("#slTestMeta").textContent = passing + "/" + results.length + " passing";
+  const list = clear($("#slTestList"));
+  results.forEach((t) => {
+    list.append(el("li", {}, el("span", {}, t.name + (t.detail ? " (" + t.detail + ")" : "")),
+      el("span", { class: t.pass ? "pass" : "fail" }, t.pass ? "pass" : "fail")));
+  });
+  return results;
+}
+
+function initSloLab() {
+  if (!LAB) return;
+  labReady = true;
+  $("#sloLab").hidden = false;
+  const restored = LAB.decodeHash(location.hash);
+  if (restored) Object.assign(labState, restored);
+  /* The range input snaps to its step grid on assignment; read the snapped
+   * value back so the slider, state, output and hash all agree. */
+  $("#slWidth").value = String(labState.width);
+  labState.width = Number($("#slWidth").value) || labState.width;
+  $("#slWidthOut").textContent = labState.width + " ms";
+  $("#slBasis").value = labState.sloBasis;
+  $("#slBudget").value = String(labState.budgetMs);
+  $("#slFactor").value = String(labState.factor);
+
+  $("#slWidth").addEventListener("input", (e) => {
+    const v = Number(e.target.value);
+    labState.width = Number.isFinite(v) && v > 0 ? v : labState.width;
+    $("#slWidthOut").textContent = labState.width + " ms";
+    syncLabHash(); renderSloLab();
+  });
+  $("#slBasis").addEventListener("change", (e) => {
+    if (e.target.value === "p95" || e.target.value === "p99") labState.sloBasis = e.target.value;
+    syncLabHash(); renderSloLab();
+  });
+  $("#slBudget").addEventListener("change", (e) => {
+    const v = Number(e.target.value);
+    if (Number.isFinite(v) && v > 0) labState.budgetMs = v; else e.target.value = String(labState.budgetMs);
+    syncLabHash(); renderSloLab();
+  });
+  $("#slFactor").addEventListener("change", (e) => {
+    const v = Number(e.target.value);
+    if (Number.isFinite(v) && v > 0) labState.factor = v; else e.target.value = String(labState.factor);
+    syncLabHash(); renderSloLab();
+  });
+  $("#slJson").addEventListener("click", () => downloadText("goship-pulse-slo.json", LAB.exportJson(labState, state.report), "application/json"));
+  $("#slCsv").addEventListener("click", () => downloadText("goship-pulse-slo.csv", LAB.exportCsv(labState, state.report), "text/csv"));
+  $("#slMd").addEventListener("click", () => downloadText("goship-pulse-slo.md", LAB.exportMarkdown(labState, state.report), "text/markdown"));
+  $("#slLink").addEventListener("click", async () => {
+    const url = (location.protocol.startsWith("http") ? location.origin + location.pathname : location.href.split("#")[0]) + syncUrl();
+    try { await navigator.clipboard.writeText(url); labSay("Share link copied."); }
+    catch { labSay("Copy blocked by the browser. Copy the address bar by hand.", true); }
+  });
+  $("#slVerify").addEventListener("click", () => {
+    const check = LAB.verifyAudit(LAB.auditBundle(labState, state.report).payload);
+    labSay(check.ok ? "Digest verified against a fresh recomputation." : "Digest mismatch found.", !check.ok);
+  });
+  $("#slTamper").addEventListener("click", () => {
+    const d = LAB.tamperDemo(labState, state.report);
+    labSay(d.match ? "Tamper went undetected." : `Tamper demo: flipping ${d.field} gives sha256 ${d.expected.slice(0, 16)}..., which fails verification.`, d.match);
+  });
+  $("#slTestRun").addEventListener("click", runLabSelfTests);
+  syncLabHash();
+  renderSloLab();
+  runLabSelfTests();
+}
+function syncUrl() { return LAB.encodeHash(labState); }
+
 async function boot() {
   startClock();
   renderChips(); renderSamples(); renderReadouts(); renderWaterfall(); renderHistogram(); renderInspector(); renderExport(); renderFleetAnalysis();
@@ -1140,6 +1474,7 @@ async function boot() {
     renderFleetAnalysis();
   });
   $("#faRerun").addEventListener("click", renderFleetAnalysis);
+  initSloLab();
 
   let live = false;
   if (location.protocol.startsWith("http")) {

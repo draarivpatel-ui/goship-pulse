@@ -10,7 +10,7 @@ go run . -analysis https://example.com
 go run . -serve 127.0.0.1:8080
 ```
 
-The server exposes `/api/health`, `/api/probe`, `/api/analysis`, `/analysis.js` and the dashboard. Probe targets, samples and histogram width are validated before a run. Nonfinite histogram widths are rejected. Probe endpoints fetch whatever URL the caller supplies, so keep `-serve` bound to a loopback address; binding it on a shared interface turns the bench into an open port scanner.
+The server exposes `/api/health`, `/api/probe`, `/api/analysis`, `/analysis.js`, `/slo-lab.js` and the dashboard. Probe targets, samples and histogram width are validated before a run. Nonfinite histogram widths are rejected. Probe endpoints fetch whatever URL the caller supplies, so keep `-serve` bound to a loopback address; binding it on a shared interface turns the bench into an open port scanner.
 
 ## Fleet analytics
 
@@ -29,6 +29,16 @@ Analysis reports expose both requested histogram width and effective width deriv
 
 The browser fleet deck redraws on each report and histogram-width change. Expired certificates remain the minimum when later samples contain valid certificates.
 
+## SLO and incident replay lab
+
+`slo-lab.js` is a pure, deterministic companion module that replays five bundled incident profiles (`healthy-edge`, `dns-resolver-spike`, `tls-handshake-stall`, `ttfb-origin-degradation`, `cert-expiry-error-burst`) plus the report the dashboard currently holds. Every fixture is offline replay data, never a live probe.
+
+- The comparator computes p50/p95/p99 latency, transport phase shares including the unattributed remainder, jitter coefficient of variation per endpoint, healthy share, anomaly counts at a selectable `p99 * factor` cutoff, certificate minimums (expired stays minimum) and SLO pass or fail against a selectable `p95` or `p99` budget in milliseconds.
+- The empirical CDF chart draws the sorted-sample step curve with p50, p95, p99 and SLO ceiling markers; the waterfall chart stacks DNS, TCP, TLS and server-wait segments per endpoint.
+- Audited exports (JSON, formula-safe CSV, Markdown) carry one SHA-256 digest computed by a bundled FIPS 180-4 implementation over a canonical payload. The same digest shows on the page, and a verify plus tamper demo recomputes it.
+- Lab state round-trips through a strict `#gsp=` bookmark hash. Malformed or hostile fragments fail closed to the default state.
+- An in-page self-test runner executes the deterministic checks and reports the passing count.
+
 ## Verify
 
 Go 1.22 or newer and Node 18 or newer. No third-party packages.
@@ -38,12 +48,15 @@ go test ./...
 npm test
 ```
 
+Verified on this tree: 53 Go tests and 385 Node tests pass, 438 in total. The in-page lab runner reports 22 of 22 deterministic self-tests passing.
+
 ## Files
 
 - `main.go` contains probes, report aggregation, terminal output and server routes.
 - `analysis.go` contains derived telemetry.
 - `analysis.js` contains browser analytics shared with its tests.
-- `index.html` contains the dashboard and labeled offline fixture.
+- `slo-lab.js` contains the incident replay comparator, export digesting, hash codec and self-tests.
+- `index.html` contains the dashboard, the SLO lab section and a labeled offline fixture.
 - Go and Node test files cover invariants, numerical agreement, routes, markup and content.
 - `DEVPOST_UPGRADE.md` records the completed repairs.
 

@@ -37,6 +37,9 @@ var dashboardHTML []byte
 //go:embed analysis.js
 var analysisJS []byte
 
+//go:embed slo-lab.js
+var sloLabJS []byte
+
 const (
 	version        = "1.1"
 	maxTargets     = 12
@@ -644,6 +647,12 @@ func newMux(defaultTargets []string, timeout time.Duration) *http.ServeMux {
 		w.Header().Set("Content-Type", "application/javascript; charset=utf-8")
 		w.Header().Set("Cache-Control", "no-store")
 		_, _ = w.Write(analysisJS)
+	})
+
+	mux.HandleFunc("/slo-lab.js", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/javascript; charset=utf-8")
+		w.Header().Set("Cache-Control", "no-store")
+		_, _ = w.Write(sloLabJS)
 	})
 
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
