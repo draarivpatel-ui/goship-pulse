@@ -100,7 +100,7 @@
     padding: 11px 14px; font: 15px var(--mono);
     box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.6), 0 1px 0 rgba(255, 255, 255, 0.6);
   }
-  input[type="text"]::placeholder { color: #7c775f; }
+  input[type="text"]::placeholder { color: #88826c; }
   html, body { overflow-x: clip; }
     .skip-link { position: absolute; left: 16px; top: -60px; background: var(--ink); color: var(--phos); padding: 8px 14px; border-radius: 6px; font: 700 14px var(--mono); text-decoration: none; z-index: 30; }
     .skip-link:focus, .skip-link:focus-visible { top: 12px; }
@@ -284,7 +284,7 @@
   .fleet { margin-top: 18px; }
   .fleet-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-family: var(--label); font-size: 14px; color: var(--silk); margin-bottom: 14px; }
   .fleet-controls label { letter-spacing: 0.04em; }
-  .fleet-controls input[type="range"] { flex: 1; min-width: 120px; accent-color: var(--accent); }
+  .fleet-controls input[type="range"] { flex: 1; min-width: 120px; min-height: 40px; accent-color: var(--accent); }
   .fleet-controls output { min-width: 3ch; text-align: right; font-family: var(--mono); color: var(--ink); }
   .fleet-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
   .fleet-card { border: 1px solid rgba(255, 255, 255, 0.08); background: rgba(0, 0, 0, 0.18); border-radius: 8px; padding: 12px 14px; min-width: 0; }
@@ -296,7 +296,7 @@
   .phase-row .phase-fill { display: block; height: 100%; }
   .phase-row .phase-val { width: 74px; text-align: right; color: var(--ink); }
   .fleet-table { width: 100%; border-collapse: collapse; font: 12px var(--mono); }
-  .fleet-table td { padding: 4px 6px; border-bottom: 1px solid rgba(255, 255, 255, 0.07); color: var(--ink); font-variant-numeric: tabular-nums; }
+  .fleet-table td { padding: 6px 6px; border-bottom: 1px solid rgba(255, 255, 255, 0.07); color: var(--ink); font-variant-numeric: tabular-nums; }
   .fleet-table td:first-child { color: var(--silk); }
   .fleet-list { margin: 0; padding: 0; list-style: none; font: 12px var(--mono); }
   .fleet-list dt { color: var(--silk); margin-top: 6px; }
@@ -322,15 +322,15 @@
   .lab-table tbody tr:hover td { background: rgba(255, 255, 255, 0.06); }
   .lab-table tbody tr[aria-pressed="true"] td { background: rgba(255, 106, 61, 0.16); }
   .lab-table tbody tr:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
-  .lab-table .slo-pass { color: #2c6e3f; font-weight: 700; }
-  .lab-table .slo-fail { color: var(--bad); font-weight: 700; }
+  .lab-table .slo-pass { color: #1f4f2c; font-weight: 700; }
+  .lab-table .slo-fail { color: #a32114; font-weight: 700; }
   .lab-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 14px; margin: 14px 0; }
   .lab-digest { font: 13px var(--mono); color: var(--silk); word-break: break-all; }
   .lab-digest code { background: #bdb8a9; padding: 2px 6px; border-radius: 4px; color: var(--ink); word-break: break-all; }
   .lab-tests { margin-top: 14px; }
   .lab-tests .fleet-list li { display: flex; justify-content: space-between; gap: 12px; }
-  .lab-tests .pass { color: #2c6e3f; font-weight: 700; }
-  .lab-tests .fail { color: #b3281a; font-weight: 700; }
+  .lab-tests .pass { color: #1f4f2c; font-weight: 700; }
+  .lab-tests .fail { color: #a32114; font-weight: 700; }
   .table-wrap { overflow-x: auto; }
   .cdf-mark:focus-visible, .wf-row:focus-visible { outline: none; }
   .cdf-mark:focus-visible .mark-line, .wf-row:focus-visible .row-frame { stroke: var(--accent); stroke-width: 2.5; }
@@ -768,7 +768,7 @@ function renderWaterfall() {
   }
   $("#wfMeta").textContent = groups.length + " endpoints, " + r.samples_per_target + (r.samples_per_target === 1 ? " probe" : " probes") + " each, median shown";
 
-  const W = 860, labelW = 196, x0 = labelW + 8, x1 = 700, rowH = 62, top = 54, H = top + groups.length * rowH + 14;
+  const W = 860, labelW = 196, x0 = labelW + 8, x1 = 700, rowH = 74, top = 54, H = top + groups.length * rowH + 14;
   let maxT = 0;
   groups.forEach((g) => { maxT = Math.max(maxT, g.rep.total_ms, g.max); });
   const sc = niceScale(maxT * 1.02), X = (v) => x0 + (v / sc.top) * (x1 - x0);

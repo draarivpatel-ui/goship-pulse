@@ -17,4 +17,4 @@ Run the full suite with `npm test`. Run the Go suite with `go test ./...` as wel
 
 The checked-in content scanner is proven with constructed probes. It scans all working-tree text, including its own tests, for prohibited punctuation, names, private fields and temporary output. Forbidden probes are assembled from character codes.
 
-The changes are local and uncommitted. Implementation verification does not replace the pending independent code review.
+The changes are committed locally. Implementation verification does not replace independent code review.
