@@ -168,7 +168,8 @@
       delta_p95: round6(num(after.p95_ms) - num(before.p95_ms)),
       delta_p99: round6(num(after.p99_ms) - num(before.p99_ms))
     };
-    d.improved = d.delta_p50 <= 0 && d.delta_p95 <= 0;
+    d.improved = d.delta_p50 <= 0 && d.delta_p95 <= 0 &&
+      (d.delta_p50 < 0 || d.delta_p95 < 0);
     return d;
   }
 

@@ -779,7 +779,7 @@
 
   /* ---------- exporters ---------- */
 
-  var CSV_FORMULA = /^[=+\-@\t\r]/;
+  var CSV_FORMULA = /^[=+\-@ \t\r\n]/;
 
   function csvCell(v) {
     var s = v === null || v === undefined ? "" : safeStr(v);
@@ -848,7 +848,9 @@
     for (var k in payload) {
       if (!hasOwn(payload, k)) continue;
       if (k === "sha256") continue;
-      copy[k] = payload[k];
+      Object.defineProperty(copy, k, {
+        value: payload[k], enumerable: true, writable: true, configurable: true
+      });
     }
     var canon = canonicalize(copy);
     var expected = canon === null ? "" : sha256Hex(canon);

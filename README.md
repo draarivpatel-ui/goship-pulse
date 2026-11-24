@@ -48,7 +48,7 @@ go test ./...
 npm test
 ```
 
-Verified on this tree: 53 Go tests and 385 Node tests pass, 438 in total. The in-page lab runner reports 22 of 22 deterministic self-tests passing.
+Verified on this tree: 55 Go tests and 388 Node tests pass, 443 in total. The in-page lab runner reports 22 of 22 deterministic self-tests passing.
 
 ## Files
 

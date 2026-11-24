@@ -329,7 +329,8 @@ func compareReports(before, after FleetReport) ReportDelta {
 		DeltaP95Ms: round6(after.P95Ms - before.P95Ms),
 		DeltaP99Ms: round6(after.P99Ms - before.P99Ms),
 	}
-	d.Improved = d.DeltaP50Ms <= 0 && d.DeltaP95Ms <= 0
+	d.Improved = d.DeltaP50Ms <= 0 && d.DeltaP95Ms <= 0 &&
+		(d.DeltaP50Ms < 0 || d.DeltaP95Ms < 0)
 	return d
 }
 

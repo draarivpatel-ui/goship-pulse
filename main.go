@@ -119,6 +119,28 @@ func tlsVersionName(v uint16) string {
 	}
 }
 
+// redactUserinfo removes credentials from a raw target before that target is
+// included in a validation error. Parsing errors may echo the original URL,
+// so errors are built only from this redacted form.
+func redactUserinfo(raw string) string {
+	schemeEnd := strings.Index(raw, "://")
+	if schemeEnd < 0 {
+		return raw
+	}
+	authStart := schemeEnd + 3
+	authEnd := len(raw)
+	for _, sep := range []string{"/", "?", "#"} {
+		if i := strings.Index(raw[authStart:], sep); i >= 0 && authStart+i < authEnd {
+			authEnd = authStart + i
+		}
+	}
+	authority := raw[authStart:authEnd]
+	if at := strings.LastIndex(authority, "@"); at >= 0 {
+		return raw[:authStart] + "<redacted>@" + authority[at+1:] + raw[authEnd:]
+	}
+	return raw
+}
+
 // normalizeTarget turns user input into a probeable http or https URL.
 func normalizeTarget(raw string) (string, error) {
 	raw = strings.TrimSpace(raw)
@@ -130,13 +152,13 @@ func normalizeTarget(raw string) (string, error) {
 	}
 	u, err := url.Parse(raw)
 	if err != nil {
-		return "", fmt.Errorf("invalid target %q: %w", raw, err)
+		return "", fmt.Errorf("invalid target %q", redactUserinfo(raw))
 	}
 	if u.Scheme != "http" && u.Scheme != "https" {
 		return "", fmt.Errorf("unsupported scheme %q (use http or https)", u.Scheme)
 	}
 	if u.Hostname() == "" {
-		return "", fmt.Errorf("missing host in %q", raw)
+		return "", fmt.Errorf("missing host in %q", redactUserinfo(raw))
 	}
 	// Never keep URL userinfo: credentials must not surface in chips,
 	// exports or error strings.
