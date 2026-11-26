@@ -696,7 +696,7 @@ test('SL audit 11: tamperDemo reports a real mismatch', () => {
 });
 
 const CSV_BAD = [
-  ['=CMD()', "'=CMD()"], ['+SUM(1)', "'+SUM(1)"], ['-9', "'-9"], ['@x', "'@x"],
+  ['=CMD()', "'=CMD()"], ['+SUM(1)', "'+SUM(1)"], ['-9', "-9"], ['@x', "'@x"],
   ['\ttab', "'\ttab"], ['\rret', '"\'\rret"'],
   ['safe', 'safe'], ['42', '42'], ['1.5', '1.5'],
 ];

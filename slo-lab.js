@@ -779,11 +779,12 @@
 
   /* ---------- exporters ---------- */
 
-  var CSV_FORMULA = /^[=+\-@ \t\r\n]/;
-
   function csvCell(v) {
     var s = v === null || v === undefined ? "" : safeStr(v);
-    if (CSV_FORMULA.test(s)) s = "'" + s;
+    var lead = (/^[\s\p{Cf}\p{Cc}]*/u.exec(s) || [""])[0];
+    var first = s.charAt(lead.length);
+    var plainNumber = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(s.slice(lead.length));
+    if (lead.length > 0 || (first !== "" && "=+-@".indexOf(first) !== -1 && !(first === "-" && plainNumber))) s = "'" + s;
     if (/[",\n\r]/.test(s)) s = '"' + s.replace(/"/g, '""') + '"';
     return s;
   }
@@ -953,7 +954,7 @@
     });
     t("CSV cells escape formula injection", function () {
       return csvCell("=CMD()") === "'=CMD()" && csvCell("+SUM(1)") === "'+SUM(1)" &&
-        csvCell("@x") === "'@x" && csvCell("-9") === "'-9" && csvCell("\t1") === "'\t1";
+        csvCell("@x") === "'@x" && csvCell("-9") === "-9" && csvCell("\t1") === "'\t1";
     });
     t("audit digest detects a tampered field", function () {
       var d = tamperDemo(DEFAULT_STATE, null);
