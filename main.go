@@ -42,6 +42,7 @@ var sloLabJS []byte
 
 const (
 	version        = "1.1"
+	probeHeader    = "X-Goship-Pulse-Probe"
 	maxTargets     = 12
 	maxSamples     = 10
 	barWidth       = 24
@@ -560,6 +561,14 @@ type apiResponse struct {
 	ASCII string `json:"ascii"`
 }
 
+func requireProbeHeader(w http.ResponseWriter, r *http.Request) bool {
+	if r.Header.Get(probeHeader) == "1" {
+		return true
+	}
+	writeJSON(w, http.StatusForbidden, map[string]string{"error": "probe endpoints require header " + probeHeader + ": 1"})
+	return false
+}
+
 func writeJSON(w http.ResponseWriter, status int, v any) {
 	w.Header().Set("Content-Type", "application/json")
 	w.Header().Set("Cache-Control", "no-store")
@@ -577,6 +586,9 @@ func newMux(defaultTargets []string, timeout time.Duration) *http.ServeMux {
 	mux.HandleFunc("/api/probe", func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodGet {
 			writeJSON(w, http.StatusMethodNotAllowed, map[string]string{"error": "use GET"})
+			return
+		}
+		if !requireProbeHeader(w, r) {
 			return
 		}
 		raw := defaultTargets
@@ -621,6 +633,9 @@ func newMux(defaultTargets []string, timeout time.Duration) *http.ServeMux {
 	mux.HandleFunc("/api/analysis", func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodGet {
 			writeJSON(w, http.StatusMethodNotAllowed, map[string]string{"error": "use GET"})
+			return
+		}
+		if !requireProbeHeader(w, r) {
 			return
 		}
 		raw := defaultTargets

@@ -16,11 +16,32 @@ import (
 	"net/http/httptest"
 	"net/url"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 )
 
 func approx(a, b float64) bool { return math.Abs(a-b) < 1e-9 }
+
+func authedAPIGet(t *testing.T, rawURL string) *http.Response {
+	t.Helper()
+	req, err := http.NewRequest(http.MethodGet, rawURL, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	req.Header.Set(probeHeader, "1")
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return resp
+}
+
+func apiRequest(method, target string) *http.Request {
+	req := httptest.NewRequest(method, target, nil)
+	req.Header.Set(probeHeader, "1")
+	return req
+}
 
 func probesWithTotals(totals ...float64) []HopTrace {
 	out := make([]HopTrace, len(totals))
@@ -369,10 +390,7 @@ func TestAPIProbeHandler(t *testing.T) {
 	api := httptest.NewServer(newMux([]string{backend.URL}, 2*time.Second))
 	defer api.Close()
 
-	resp, err := http.Get(api.URL + "/api/probe?samples=3&targets=" + url.QueryEscape(backend.URL))
-	if err != nil {
-		t.Fatal(err)
-	}
+	resp := authedAPIGet(t, api.URL+"/api/probe?samples=3&targets="+url.QueryEscape(backend.URL))
 	defer resp.Body.Close()
 	if resp.StatusCode != 200 {
 		t.Fatalf("status %d", resp.StatusCode)
@@ -397,14 +415,40 @@ func TestAPIProbeHandler(t *testing.T) {
 		"samples=99",
 		"targets=" + strings.Repeat("a.example,", maxTargets+1),
 	} {
-		r, err := http.Get(api.URL + "/api/probe?" + q)
-		if err != nil {
-			t.Fatal(err)
-		}
+		r := authedAPIGet(t, api.URL+"/api/probe?"+q)
 		r.Body.Close()
 		if r.StatusCode != http.StatusBadRequest {
 			t.Errorf("query %q gave status %d, want 400", q, r.StatusCode)
 		}
+	}
+}
+
+func TestAPIProbeRequiresLocalHeader(t *testing.T) {
+	var hits atomic.Int32
+	backend := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		hits.Add(1)
+		w.WriteHeader(http.StatusNoContent)
+	}))
+	defer backend.Close()
+
+	api := httptest.NewServer(newMux([]string{backend.URL}, 2*time.Second))
+	defer api.Close()
+
+	for _, path := range []string{
+		"/api/probe?samples=1&targets=" + url.QueryEscape(backend.URL),
+		"/api/analysis?samples=1&targets=" + url.QueryEscape(backend.URL),
+	} {
+		resp, err := http.Get(api.URL + path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		resp.Body.Close()
+		if resp.StatusCode != http.StatusForbidden {
+			t.Errorf("%s without the local header gave %d, want 403", path, resp.StatusCode)
+		}
+	}
+	if got := hits.Load(); got != 0 {
+		t.Errorf("unauthenticated requests reached the probe backend %d times", got)
 	}
 }
 

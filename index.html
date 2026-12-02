@@ -1295,7 +1295,7 @@ function exportText() {
     return `$ goship-pulse -n ${r.samples_per_target} ${targets.map((t) => shellQuote(bareHost(t))).join(" ")}\n\n` + (r.ascii || "");
   }
   const qs = new URLSearchParams({ targets: targets.join(","), samples: String(r.samples_per_target) });
-  return `curl -s '${origin()}/api/probe?${qs}'\n\n# one-shot JSON from the CLI\ngoship-pulse -json -n ${r.samples_per_target} ${targets.map((t) => shellQuote(bareHost(t))).join(" ")}\n\n# run the web bench\ngoship-pulse -serve 127.0.0.1:8080`;
+  return `curl -s -H 'X-Goship-Pulse-Probe: 1' '${origin()}/api/probe?${qs}'\n\n# one-shot JSON from the CLI\ngoship-pulse -json -n ${r.samples_per_target} ${targets.map((t) => shellQuote(bareHost(t))).join(" ")}\n\n# run the web bench\ngoship-pulse -serve 127.0.0.1:8080`;
 }
 function renderExport() {
   document.querySelectorAll("#exTabs .tab").forEach((t) => { t.setAttribute("aria-selected", String(t.dataset.k === state.exportTab)); t.tabIndex = t.dataset.k === state.exportTab ? 0 : -1; });
@@ -1431,7 +1431,7 @@ async function run() {
   const t0 = performance.now(), used = state.targets.slice();
   try {
     const qs = new URLSearchParams({ targets: used.join(","), samples: String(state.samples) });
-    const res = await fetch("/api/probe?" + qs);
+    const res = await fetch("/api/probe?" + qs, { headers: { "X-Goship-Pulse-Probe": "1" } });
     const body = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(body.error || "server answered " + res.status);
     applyReport(body, used);
@@ -1721,7 +1721,14 @@ async function boot() {
 
   let live = false;
   if (location.protocol.startsWith("http")) {
-    try { const r = await fetch("/api/health", { cache: "no-store" }); live = r.ok && (await r.json()).ok === true; } catch { live = false; }
+    try {
+      const r = await fetch("/api/health", { cache: "no-store" });
+      const health = r.ok ? await r.json() : {};
+      live = r.ok && health.ok === true;
+      if (live && Array.isArray(health.default_targets) && health.default_targets.length) {
+        state.targets = health.default_targets.filter((t) => typeof t === "string" && t.trim()).slice(0, 12);
+      }
+    } catch { live = false; }
   }
   if (live) {
     state.mode = "live";

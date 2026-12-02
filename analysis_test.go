@@ -348,7 +348,7 @@ func TestAPIAnalysisHandlerShape(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusNoContent) }))
 	defer server.Close()
 	mux := newMux([]string{server.URL}, time.Second)
-	req := httptest.NewRequest("GET", "/api/analysis?targets="+server.URL+"&samples=1&bucket=25", nil)
+	req := apiRequest("GET", "/api/analysis?targets="+server.URL+"&samples=1&bucket=25")
 	rec := httptest.NewRecorder()
 	mux.ServeHTTP(rec, req)
 	if rec.Code != 200 {
@@ -369,7 +369,7 @@ func TestAPIAnalysisHandlerShape(t *testing.T) {
 func TestAPIAnalysisRejectsBadBucketAndMethod(t *testing.T) {
 	mux := newMux([]string{"https://example.invalid"}, 50)
 	bad := httptest.NewRecorder()
-	mux.ServeHTTP(bad, httptest.NewRequest("GET", "/api/analysis?bucket=abc", nil))
+	mux.ServeHTTP(bad, apiRequest("GET", "/api/analysis?bucket=abc"))
 	if bad.Code != 400 {
 		t.Fatalf("bad bucket status = %d", bad.Code)
 	}
@@ -379,7 +379,7 @@ func TestAPIAnalysisRejectsBadBucketAndMethod(t *testing.T) {
 		t.Fatalf("POST status = %d", post.Code)
 	}
 	noTargets := httptest.NewRecorder()
-	mux.ServeHTTP(noTargets, httptest.NewRequest("GET", "/api/analysis?targets=,", nil))
+	mux.ServeHTTP(noTargets, apiRequest("GET", "/api/analysis?targets=,"))
 	if noTargets.Code != 400 {
 		t.Fatalf("empty targets status = %d", noTargets.Code)
 	}
@@ -388,7 +388,7 @@ func TestAPIAnalysisRejectsBadBucketAndMethod(t *testing.T) {
 func TestAPIAnalysisSamplesBounds(t *testing.T) {
 	mux := newMux([]string{}, 50)
 	tooMany := httptest.NewRecorder()
-	mux.ServeHTTP(tooMany, httptest.NewRequest("GET", "/api/analysis?targets=https://example.invalid&samples=99", nil))
+	mux.ServeHTTP(tooMany, apiRequest("GET", "/api/analysis?targets=https://example.invalid&samples=99"))
 	if tooMany.Code != 400 {
 		t.Fatalf("samples=99 status = %d", tooMany.Code)
 	}
@@ -453,7 +453,7 @@ func TestAPIAnalysisRejectsNonfiniteBuckets(t *testing.T) {
 	mux := newMux([]string{"https://example.invalid"}, 1)
 	for _, value := range []string{"NaN", "Inf", "-Inf", "0", "-1"} {
 		r := httptest.NewRecorder()
-		mux.ServeHTTP(r, httptest.NewRequest("GET", "/api/analysis?bucket="+value, nil))
+		mux.ServeHTTP(r, apiRequest("GET", "/api/analysis?bucket="+value))
 		if r.Code != 400 {
 			t.Fatalf("nonfinite bucket status = %d", r.Code)
 		}
