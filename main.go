@@ -561,7 +561,24 @@ type apiResponse struct {
 	ASCII string `json:"ascii"`
 }
 
+func loopbackHost(hostport string) bool {
+	host := hostport
+	if h, _, err := net.SplitHostPort(hostport); err == nil {
+		host = h
+	}
+	host = strings.TrimSuffix(strings.ToLower(strings.Trim(host, "[]")), ".")
+	if host == "localhost" {
+		return true
+	}
+	ip := net.ParseIP(host)
+	return ip != nil && ip.IsLoopback()
+}
+
 func requireProbeHeader(w http.ResponseWriter, r *http.Request) bool {
+	if !loopbackHost(r.Host) {
+		writeJSON(w, http.StatusForbidden, map[string]string{"error": "probe endpoints only answer loopback hostnames"})
+		return false
+	}
 	if r.Header.Get(probeHeader) == "1" {
 		return true
 	}

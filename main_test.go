@@ -39,6 +39,7 @@ func authedAPIGet(t *testing.T, rawURL string) *http.Response {
 
 func apiRequest(method, target string) *http.Request {
 	req := httptest.NewRequest(method, target, nil)
+	req.Host = "127.0.0.1"
 	req.Header.Set(probeHeader, "1")
 	return req
 }
@@ -449,6 +450,17 @@ func TestAPIProbeRequiresLocalHeader(t *testing.T) {
 	}
 	if got := hits.Load(); got != 0 {
 		t.Errorf("unauthenticated requests reached the probe backend %d times", got)
+	}
+}
+
+func TestAPIProbeRejectsReboundHost(t *testing.T) {
+	mux := newMux([]string{"https://example.invalid"}, time.Second)
+	req := apiRequest("GET", "/api/probe")
+	req.Host = "attacker-rebind.example"
+	rec := httptest.NewRecorder()
+	mux.ServeHTTP(rec, req)
+	if rec.Code != http.StatusForbidden {
+		t.Fatalf("rebound Host status = %d, want 403", rec.Code)
 	}
 }
 
