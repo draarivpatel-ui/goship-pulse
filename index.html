@@ -1727,6 +1727,7 @@ async function boot() {
       live = r.ok && health.ok === true;
       if (live && Array.isArray(health.default_targets) && health.default_targets.length) {
         state.targets = health.default_targets.filter((t) => typeof t === "string" && t.trim()).slice(0, 12);
+        renderChips();
       }
     } catch { live = false; }
   }
