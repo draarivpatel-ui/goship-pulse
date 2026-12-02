@@ -10,7 +10,7 @@ go run . -analysis https://example.com
 go run . -serve 127.0.0.1:8080
 ```
 
-The server exposes `/api/health`, `/api/probe`, `/api/analysis`, `/analysis.js`, `/slo-lab.js` and the dashboard. Probe targets, samples and histogram width are validated before a run. Nonfinite histogram widths are rejected. Probe endpoints fetch whatever URL the caller supplies, so keep `-serve` bound to a loopback address; binding it on a shared interface turns the bench into an open port scanner.
+The server exposes `/api/health`, `/api/probe`, `/api/analysis`, `/analysis.js`, `/slo-lab.js` and the dashboard. Probe targets, samples and histogram width are validated before a run. Nonfinite histogram widths are rejected. Server probe endpoints connect only to public IP addresses; private, loopback, link-local and other non-public results are rejected before dialing. Keep `-serve` bound to a loopback address when untrusted users can reach the interface, because probing caller-supplied public URLs is the bench's purpose.
 
 ## Fleet analytics
 

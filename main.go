@@ -19,6 +19,7 @@ import (
 	"net"
 	"net/http"
 	"net/http/httptrace"
+	"net/netip"
 	"net/url"
 	"os"
 	"sort"
@@ -166,6 +167,185 @@ func normalizeTarget(raw string) (string, error) {
 	return u.String(), nil
 }
 
+var nonPublicIPv4Prefixes = []netip.Prefix{
+	netip.MustParsePrefix("0.0.0.0/8"),
+	netip.MustParsePrefix("100.64.0.0/10"),
+	netip.MustParsePrefix("192.0.0.0/24"),
+	netip.MustParsePrefix("192.0.2.0/24"),
+	netip.MustParsePrefix("192.88.99.0/24"),
+	netip.MustParsePrefix("198.18.0.0/15"),
+	netip.MustParsePrefix("198.51.100.0/24"),
+	netip.MustParsePrefix("203.0.113.0/24"),
+	netip.MustParsePrefix("240.0.0.0/4"),
+}
+
+var nonPublicIPv6Prefixes = []netip.Prefix{
+	netip.MustParsePrefix("100::/64"),
+	netip.MustParsePrefix("100:0:0:1::/64"),
+	netip.MustParsePrefix("2001:10::/28"),
+	netip.MustParsePrefix("2001:db8::/32"),
+	netip.MustParsePrefix("3fff::/20"),
+}
+
+var transitionalPrefixes = []netip.Prefix{
+	netip.MustParsePrefix("::/96"),
+	netip.MustParsePrefix("::ffff:0:0:0/96"),
+	netip.MustParsePrefix("64:ff9b::/96"),
+	netip.MustParsePrefix("64:ff9b:1::/48"),
+	netip.MustParsePrefix("2001::/32"),
+	netip.MustParsePrefix("2001:2::/48"),
+	netip.MustParsePrefix("2002::/16"),
+}
+
+var globalUnicastIPv6 = netip.MustParsePrefix("2000::/3")
+var ietfProtocolAssignmentsIPv6 = netip.MustParsePrefix("2001::/23")
+
+var globallyReachableIETFIPv6Prefixes = []netip.Prefix{
+	netip.MustParsePrefix("2001:1::1/128"),
+	netip.MustParsePrefix("2001:1::2/128"),
+	netip.MustParsePrefix("2001:1::3/128"),
+	netip.MustParsePrefix("2001:3::/32"),
+	netip.MustParsePrefix("2001:4:112::/48"),
+	netip.MustParsePrefix("2001:20::/28"),
+	netip.MustParsePrefix("2001:30::/28"),
+}
+
+func isISATAP(ip netip.Addr) bool {
+	if ip.Is4() {
+		return false
+	}
+	bytes := ip.As16()
+	return bytes[10] == 0x5e && bytes[11] == 0xfe && (bytes[8] == 0x00 && bytes[9] == 0x00 || bytes[8] == 0x02 && bytes[9] == 0x00)
+}
+
+func isPublicIP(ip netip.Addr) bool {
+	if ip.Zone() != "" {
+		return false
+	}
+	ip = ip.Unmap()
+	if !ip.IsGlobalUnicast() || ip.IsPrivate() || ip.IsLoopback() || ip.IsLinkLocalUnicast() || ip.IsMulticast() || ip.IsUnspecified() || isISATAP(ip) {
+		return false
+	}
+	for _, prefix := range transitionalPrefixes {
+		if prefix.Contains(ip) {
+			return false
+		}
+	}
+	if ip.Is4() {
+		for _, prefix := range nonPublicIPv4Prefixes {
+			if prefix.Contains(ip) {
+				return false
+			}
+		}
+		return true
+	}
+	if !globalUnicastIPv6.Contains(ip) {
+		return false
+	}
+	for _, prefix := range nonPublicIPv6Prefixes {
+		if prefix.Contains(ip) {
+			return false
+		}
+	}
+	if ietfProtocolAssignmentsIPv6.Contains(ip) {
+		for _, prefix := range globallyReachableIETFIPv6Prefixes {
+			if prefix.Contains(ip) {
+				return true
+			}
+		}
+		return false
+	}
+	return true
+}
+
+type lookupIPAddrFunc func(context.Context, string) ([]net.IPAddr, error)
+type dialContextFunc func(context.Context, string, string) (net.Conn, error)
+
+func publicIPsForHost(ctx context.Context, host string) ([]netip.Addr, error) {
+	return publicIPsForHostUsing(ctx, host, net.DefaultResolver.LookupIPAddr)
+}
+
+func publicIPsForHostUsing(ctx context.Context, host string, lookup lookupIPAddrFunc) ([]netip.Addr, error) {
+	if ip, err := netip.ParseAddr(host); err == nil {
+		if !isPublicIP(ip) {
+			return nil, fmt.Errorf("target host %q is private, loopback, link-local or otherwise non-public", host)
+		}
+		return []netip.Addr{ip.Unmap()}, nil
+	}
+
+	resolved, err := lookup(ctx, host)
+	if err != nil {
+		return nil, err
+	}
+	public := make([]netip.Addr, 0, len(resolved))
+	seen := map[netip.Addr]bool{}
+	for _, answer := range resolved {
+		ip, ok := netip.AddrFromSlice(answer.IP)
+		if !ok {
+			continue
+		}
+		if answer.Zone != "" && ip.Is6() {
+			ip = ip.WithZone(answer.Zone)
+		}
+		if isPublicIP(ip) {
+			ip = ip.Unmap()
+			if !seen[ip] {
+				seen[ip] = true
+				public = append(public, ip)
+			}
+		}
+	}
+	if len(public) == 0 {
+		return nil, fmt.Errorf("target host %q resolves only to private, loopback, link-local or otherwise non-public addresses", host)
+	}
+	return public, nil
+}
+
+func publicDialContext(timeout time.Duration) func(context.Context, string, string) (net.Conn, error) {
+	return publicDialContextWithLookupAndDialer(timeout, net.DefaultResolver.LookupIPAddr, func(attemptTimeout time.Duration) dialContextFunc {
+		return (&net.Dialer{Timeout: attemptTimeout}).DialContext
+	})
+}
+
+func publicDialContextWithLookupAndDialer(timeout time.Duration, lookup lookupIPAddrFunc, newDialer func(time.Duration) dialContextFunc) func(context.Context, string, string) (net.Conn, error) {
+	return func(ctx context.Context, network, addr string) (net.Conn, error) {
+		host, port, err := net.SplitHostPort(addr)
+		if err != nil {
+			return nil, err
+		}
+		dialCtx, cancel := context.WithTimeout(ctx, timeout)
+		defer cancel()
+		ips, err := publicIPsForHostUsing(dialCtx, host, lookup)
+		if err != nil {
+			return nil, err
+		}
+		deadline, hasDeadline := dialCtx.Deadline()
+		var lastErr error
+		for i, ip := range ips {
+			remaining := timeout
+			if hasDeadline {
+				remaining = time.Until(deadline)
+			}
+			if remaining <= 0 {
+				return nil, dialCtx.Err()
+			}
+			attemptTimeout := remaining / time.Duration(len(ips)-i)
+			if attemptTimeout <= 0 {
+				attemptTimeout = time.Millisecond
+			}
+			conn, err := newDialer(attemptTimeout)(dialCtx, network, net.JoinHostPort(ip.String(), port))
+			if err == nil {
+				return conn, nil
+			}
+			lastErr = err
+		}
+		if lastErr != nil {
+			return nil, lastErr
+		}
+		return nil, fmt.Errorf("target host %q has no usable public address", host)
+	}
+}
+
 func nameOf(n pkix.Name) string {
 	if n.CommonName != "" {
 		return n.CommonName
@@ -216,7 +396,17 @@ func msSince(t time.Time) float64 {
 	return float64(time.Since(t).Microseconds()) / 1000.0
 }
 
+type endpointProbeFunc func(context.Context, string, time.Duration) HopTrace
+
 func probeEndpoint(ctx context.Context, rawURL string, timeout time.Duration) HopTrace {
+	return probeEndpointWithDial(ctx, rawURL, timeout, nil)
+}
+
+func probePublicEndpoint(ctx context.Context, rawURL string, timeout time.Duration) HopTrace {
+	return probeEndpointWithDial(ctx, rawURL, timeout, publicDialContext(timeout))
+}
+
+func probeEndpointWithDial(ctx context.Context, rawURL string, timeout time.Duration, dialContext func(context.Context, string, string) (net.Conn, error)) HopTrace {
 	res := HopTrace{Target: rawURL}
 	norm, err := normalizeTarget(rawURL)
 	if err != nil {
@@ -278,10 +468,13 @@ func probeEndpoint(ctx context.Context, rawURL string, timeout time.Duration) Ho
 	}
 	req.Header.Set("User-Agent", "GoshipPulse/"+version+" (+https://github.com/draarivpatel-ui/goship-pulse)")
 
+	if dialContext == nil {
+		dialContext = (&net.Dialer{Timeout: timeout}).DialContext
+	}
 	tr := &http.Transport{
 		DisableKeepAlives:   true,
 		ForceAttemptHTTP2:   true,
-		DialContext:         (&net.Dialer{Timeout: timeout}).DialContext,
+		DialContext:         dialContext,
 		TLSHandshakeTimeout: timeout,
 	}
 	defer tr.CloseIdleConnections()
@@ -524,6 +717,10 @@ func renderASCIIWaterfall(r FleetReport) {
 }
 
 func runConcurrentProbes(ctx context.Context, targets []string, samples int, timeout time.Duration) FleetReport {
+	return runConcurrentProbesUsing(ctx, targets, samples, timeout, probeEndpoint)
+}
+
+func runConcurrentProbesUsing(ctx context.Context, targets []string, samples int, timeout time.Duration, probe endpointProbeFunc) FleetReport {
 	if samples < 1 {
 		samples = 1
 	}
@@ -539,7 +736,7 @@ func runConcurrentProbes(ctx context.Context, targets []string, samples int, tim
 				if ctx.Err() != nil {
 					return
 				}
-				p := probeEndpoint(ctx, urlStr, timeout)
+				p := probe(ctx, urlStr, timeout)
 				p.Sample = s + 1
 				out[idx] = append(out[idx], p)
 			}
@@ -568,6 +765,10 @@ func writeJSON(w http.ResponseWriter, status int, v any) {
 }
 
 func newMux(defaultTargets []string, timeout time.Duration) *http.ServeMux {
+	return newMuxWithProbe(defaultTargets, timeout, probePublicEndpoint)
+}
+
+func newMuxWithProbe(defaultTargets []string, timeout time.Duration, probe endpointProbeFunc) *http.ServeMux {
 	mux := http.NewServeMux()
 
 	mux.HandleFunc("/api/health", func(w http.ResponseWriter, _ *http.Request) {
@@ -612,7 +813,7 @@ func newMux(defaultTargets []string, timeout time.Duration) *http.ServeMux {
 			}
 			samples = n
 		}
-		report := runConcurrentProbes(r.Context(), targets, samples, timeout)
+		report := runConcurrentProbesUsing(r.Context(), targets, samples, timeout, probe)
 		writeJSON(w, http.StatusOK, apiResponse{FleetReport: report, ASCII: formatASCIIWaterfall(report)})
 	})
 
@@ -661,7 +862,7 @@ func newMux(defaultTargets []string, timeout time.Duration) *http.ServeMux {
 			}
 			bucketMs = n
 		}
-		report := runConcurrentProbes(r.Context(), targets, samples, timeout)
+		report := runConcurrentProbesUsing(r.Context(), targets, samples, timeout, probe)
 		writeJSON(w, http.StatusOK, analyzeFleet(report, bucketMs))
 	})
 

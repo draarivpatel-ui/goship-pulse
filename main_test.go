@@ -12,10 +12,13 @@ import (
 	"io"
 	"math"
 	"math/big"
+	"net"
 	"net/http"
 	"net/http/httptest"
+	"net/netip"
 	"net/url"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 )
@@ -360,13 +363,165 @@ func TestProbeEndpointRejectsBadScheme(t *testing.T) {
 	}
 }
 
+func TestPublicDialContextDialsOnlyCheckedNumericAnswers(t *testing.T) {
+	lookup := func(_ context.Context, host string) ([]net.IPAddr, error) {
+		if host != "mixed.example" {
+			t.Fatalf("lookup host = %q", host)
+		}
+		return []net.IPAddr{
+			{IP: net.ParseIP("10.0.0.8")},
+			{IP: net.ParseIP("8.8.8.8")},
+			{IP: net.ParseIP("2001:db8::1")},
+			{IP: net.ParseIP("2606:4700:4700::1111")},
+			{IP: net.ParseIP("fec0::1")},
+		}, nil
+	}
+	var dialed []string
+	var attemptTimeouts []time.Duration
+	newDialer := func(attemptTimeout time.Duration) dialContextFunc {
+		attemptTimeouts = append(attemptTimeouts, attemptTimeout)
+		return func(_ context.Context, _ string, addr string) (net.Conn, error) {
+			dialed = append(dialed, addr)
+			return nil, context.DeadlineExceeded
+		}
+	}
+
+	dial := publicDialContextWithLookupAndDialer(900*time.Millisecond, lookup, newDialer)
+	_, err := dial(context.Background(), "tcp", "mixed.example:443")
+	if err == nil {
+		t.Fatal("the failing dialer double should return an error")
+	}
+	if len(dialed) != 2 {
+		t.Fatalf("dialed %d addresses (%v), want exactly the two public answers", len(dialed), dialed)
+	}
+	for _, addr := range dialed {
+		host, _, splitErr := net.SplitHostPort(addr)
+		if splitErr != nil {
+			t.Fatalf("dialed address %q does not split: %v", addr, splitErr)
+		}
+		ip, parseErr := netip.ParseAddr(host)
+		if parseErr != nil {
+			t.Fatalf("dialed host %q is not numeric: %v", host, parseErr)
+		}
+		if !isPublicIP(ip) {
+			t.Fatalf("dialed unchecked or non-public address %q", host)
+		}
+	}
+	if len(attemptTimeouts) != 2 || attemptTimeouts[0] > 450*time.Millisecond || attemptTimeouts[0] <= 0 {
+		t.Fatalf("first attempt timeout should reserve fallback time, got %v", attemptTimeouts)
+	}
+}
+
+func TestResolverAnswerZonesAreRejected(t *testing.T) {
+	lookup := func(_ context.Context, _ string) ([]net.IPAddr, error) {
+		return []net.IPAddr{{IP: net.ParseIP("2606:4700:4700::1111"), Zone: "eth0"}}, nil
+	}
+	if ips, err := publicIPsForHostUsing(context.Background(), "zoned.example", lookup); err == nil {
+		t.Fatalf("zoned answer was accepted: %v", ips)
+	}
+}
+
+func TestPublicIPsForHostRejectsNonPublicAddresses(t *testing.T) {
+	for _, host := range []string{
+		"127.0.0.1",
+		"10.1.2.3",
+		"172.16.1.1",
+		"192.168.1.1",
+		"169.254.1.1",
+		"100.64.0.1",
+		"240.1.2.3",
+		"::1",
+		"fc00::1",
+		"fe80::1",
+		"100::1",
+		"100:0:0:1::1",
+		"2001:db8::1",
+		"2001:10::1",
+		"2001:5::1",
+		"fec0::1",
+		"::ffff:0:808:808",
+		"0.0.0.0",
+		"255.255.255.255",
+		"224.0.0.1",
+		"ff02::1",
+		"::ffff:127.0.0.1",
+		"::ffff:10.0.0.1",
+		"192.0.0.1",
+		"192.88.99.1",
+		"::7f00:1",
+		"64:ff9b::7f00:1",
+		"64:ff9b:1::1",
+		"2001::1",
+		"2001:2::1",
+		"2002:7f00:1::1",
+		"3fff::1",
+		"2001:4860::5efe:a00:1",
+	} {
+		if ips, err := publicIPsForHost(context.Background(), host); err == nil {
+			t.Errorf("publicIPsForHost(%q) = %v, want an error", host, ips)
+		}
+	}
+	for _, host := range []string{"8.8.8.8", "2606:4700:4700::1111", "2001:1::1", "2001:3::1", "2001:20::1", "2001:30::1"} {
+		if _, err := publicIPsForHost(context.Background(), host); err != nil {
+			t.Errorf("publicIPsForHost(%q) rejected a public address: %v", host, err)
+		}
+	}
+}
+
+func TestProbePublicEndpointBlocksLoopbackBeforeDial(t *testing.T) {
+	var hits int32
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		atomic.AddInt32(&hits, 1)
+		w.WriteHeader(http.StatusOK)
+	}))
+	defer srv.Close()
+
+	p := probePublicEndpoint(context.Background(), srv.URL, time.Second)
+	if p.Error == "" || !strings.Contains(p.Error, "private, loopback, link-local") {
+		t.Fatalf("loopback probe error = %q", p.Error)
+	}
+	if got := atomic.LoadInt32(&hits); got != 0 {
+		t.Fatalf("blocked probe reached the loopback server %d times", got)
+	}
+}
+
+func TestAPIProbeBlocksLoopbackTarget(t *testing.T) {
+	var hits int32
+	backend := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		atomic.AddInt32(&hits, 1)
+		w.WriteHeader(http.StatusOK)
+	}))
+	defer backend.Close()
+
+	api := httptest.NewServer(newMux(nil, time.Second))
+	defer api.Close()
+	resp, err := http.Get(api.URL + "/api/probe?targets=" + url.QueryEscape(backend.URL))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("status = %d", resp.StatusCode)
+	}
+	var body apiResponse
+	if err := json.NewDecoder(resp.Body).Decode(&body); err != nil {
+		t.Fatal(err)
+	}
+	if len(body.Probes) != 1 || !strings.Contains(body.Probes[0].Error, "private, loopback, link-local") {
+		t.Fatalf("expected one blocked probe, got %+v", body.Probes)
+	}
+	if got := atomic.LoadInt32(&hits); got != 0 {
+		t.Fatalf("API probe reached the loopback server %d times", got)
+	}
+}
+
 func TestAPIProbeHandler(t *testing.T) {
 	backend := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		w.WriteHeader(http.StatusNoContent)
 	}))
 	defer backend.Close()
 
-	api := httptest.NewServer(newMux([]string{backend.URL}, 2*time.Second))
+	api := httptest.NewServer(newMuxWithProbe([]string{backend.URL}, 2*time.Second, probeEndpoint))
 	defer api.Close()
 
 	resp, err := http.Get(api.URL + "/api/probe?samples=3&targets=" + url.QueryEscape(backend.URL))
