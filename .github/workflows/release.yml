@@ -1,21 +1,26 @@
-name: Build & Publish Go Release Binaries
+name: Build Release Binaries
 
 on:
-  push:
-    branches: [ main ]
   workflow_dispatch:
 
-permissions:
-  contents: write
+permissions: {}
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          go-version: '1.22'
+          persist-credentials: false
+      - name: Setup Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
       - name: Cross-compile release binaries
         run: |
           mkdir -p dist
@@ -23,6 +28,13 @@ jobs:
           GOOS=darwin GOARCH=arm64 go build -ldflags="-s -w" -o dist/goship-pulse-darwin-arm64 .
           GOOS=darwin GOARCH=amd64 go build -ldflags="-s -w" -o dist/goship-pulse-darwin-amd64 .
           GOOS=windows GOARCH=amd64 go build -ldflags="-s -w" -o dist/goship-pulse-windows-amd64.exe .
+      - name: Attest release binaries
+        id: attest
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: dist/*
+      - name: Stage provenance bundle
+        run: cp "${{ steps.attest.outputs.bundle-path }}" dist/goship-pulse-v1.0.0.intoto.jsonl
       - name: Publish GitHub Release v1.0.0
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

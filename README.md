@@ -10,7 +10,7 @@ go run . -analysis https://example.com
 go run . -serve 127.0.0.1:8080
 ```
 
-The server exposes `/api/health`, `/api/probe`, `/api/analysis`, `/analysis.js`, `/slo-lab.js` and the dashboard. Probe targets, samples and histogram width are validated before a run. Nonfinite histogram widths are rejected. The two probe endpoints answer only loopback hostnames and require the local `X-Goship-Pulse-Probe: 1` header, which the dashboard sends and cross-site browser pages cannot add as a simple request. The Host check also closes the DNS-rebinding path around that header. Probe endpoints fetch whatever URL the caller supplies, so keep `-serve` bound to a loopback address even with that protection; binding it on a shared interface turns the bench into an open port scanner.
+The server exposes `/api/health`, `/api/probe`, `/api/analysis`, `/analysis.js`, `/slo-lab.js` and the dashboard. Probe targets, samples and histogram width are validated before a run. Nonfinite histogram widths are rejected. The two probe endpoints answer only loopback hostnames and require the local `X-Goship-Pulse-Probe: 1` header, which the dashboard sends and cross-site browser pages cannot add as a simple request. The Host check also closes the DNS-rebinding path around that header. Server probe endpoints connect only to public IP addresses; private, loopback, link-local and other non-public results are rejected before dialing. Keep `-serve` bound to a loopback address when untrusted users can reach the interface, because probing caller-supplied public URLs is the bench's purpose.
 
 ## Fleet analytics
 
@@ -48,7 +48,7 @@ go test ./...
 npm test
 ```
 
-Verified on this tree: 57 Go tests and 390 Node tests pass, 447 in total. The in-page lab runner reports 22 of 22 deterministic self-tests passing.
+Verified on this tree: 63 Go tests and 390 Node tests pass, 453 in total. The in-page lab runner reports 22 of 22 deterministic self-tests passing.
 
 ## Files
 

@@ -5,7 +5,9 @@ import (
 	"math"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"os/exec"
+	"sync/atomic"
 	"testing"
 	"time"
 )
@@ -347,7 +349,7 @@ func TestInvariantAnalysisJSONRoundTrip(t *testing.T) {
 func TestAPIAnalysisHandlerShape(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusNoContent) }))
 	defer server.Close()
-	mux := newMux([]string{server.URL}, time.Second)
+	mux := newMuxWithProbe([]string{server.URL}, time.Second, probeEndpoint)
 	req := apiRequest("GET", "/api/analysis?targets="+server.URL+"&samples=1&bucket=25")
 	rec := httptest.NewRecorder()
 	mux.ServeHTTP(rec, req)
@@ -363,6 +365,32 @@ func TestAPIAnalysisHandlerShape(t *testing.T) {
 	}
 	if a.Health.TotalProbes == 0 {
 		t.Fatal("analysis must include the probe")
+	}
+}
+
+func TestDefaultMuxAnalysisBlocksLoopbackTarget(t *testing.T) {
+	var hits int32
+	backend := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		atomic.AddInt32(&hits, 1)
+		w.WriteHeader(http.StatusOK)
+	}))
+	defer backend.Close()
+
+	mux := newMux(nil, time.Second)
+	rec := httptest.NewRecorder()
+	mux.ServeHTTP(rec, apiRequest("GET", "/api/analysis?targets="+url.QueryEscape(backend.URL)+"&samples=1"))
+	if rec.Code != http.StatusOK {
+		t.Fatalf("status = %d", rec.Code)
+	}
+	var body FleetAnalysis
+	if err := json.Unmarshal(rec.Body.Bytes(), &body); err != nil {
+		t.Fatal(err)
+	}
+	if body.Health.TotalProbes != 1 || body.Health.HealthyProbes != 0 || len(body.Anomalies) == 0 {
+		t.Fatalf("expected one blocked probe anomaly, got %+v", body)
+	}
+	if got := atomic.LoadInt32(&hits); got != 0 {
+		t.Fatalf("analysis probe reached the loopback server %d times", got)
 	}
 }
 
