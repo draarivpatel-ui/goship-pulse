@@ -91,6 +91,25 @@
   @keyframes blink { 50% { opacity: 0.35; } }
   .clock { font-family: var(--mono); font-size: 14px; color: var(--silk); font-variant-numeric: tabular-nums; }
 
+  /* judge proof strip */
+  .judge-hero { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(320px, 0.85fr); gap: 22px; align-items: stretch; }
+  .judge-copy { display: grid; gap: 14px; align-content: center; }
+  .problem-statement { margin: 0; font: 16px/1.5 var(--body); color: var(--ink); max-width: 72ch; }
+  .judge-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .judge-note { margin: 0; font: 13px var(--mono); color: var(--silk); }
+  .judge-proof {
+    min-width: 0; background: var(--screen); color: var(--phos); border: 1px solid #000; border-radius: 8px;
+    padding: 16px 18px; box-shadow: inset 0 4px 12px rgba(0, 0, 0, 0.75), 0 1px 0 rgba(255, 255, 255, 0.65);
+  }
+  .judge-kicker { display: block; font: 700 12px var(--label); letter-spacing: 0.08em; text-transform: uppercase; color: var(--phos-dim); }
+  .judge-summary { margin: 8px 0 0; font: 14px/1.45 var(--body); color: var(--phos); }
+  .judge-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; margin: 12px 0 0; }
+  .judge-metrics > div { min-width: 0; border-top: 1px solid #3b3a2d; padding-top: 7px; }
+  .judge-metrics dt { font-size: 12px; color: var(--phos-dim); }
+  .judge-metrics dd { margin: 2px 0 0; font: 700 14px var(--mono); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  .judge-verdict-pass { color: var(--ok); }
+  .judge-verdict-fail { color: var(--bad); }
+
   /* controls */
   .controls { display: grid; grid-template-columns: minmax(0, 1.6fr) auto auto; gap: 22px 30px; align-items: end; }
   .field { display: grid; gap: 8px; min-width: 0; }
@@ -338,7 +357,7 @@
   .cdf-mark:focus-visible .mark-line, .wf-row:focus-visible .row-frame { stroke: var(--accent); stroke-width: 2.5; }
 
   @media (max-width: 1020px) {
-    .main, .deck, .fleet-grid, .lab-grid { grid-template-columns: minmax(0, 1fr); }
+    .judge-hero, .main, .deck, .fleet-grid, .lab-grid { grid-template-columns: minmax(0, 1fr); }
     .readouts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .controls, .lab-controls { grid-template-columns: minmax(0, 1fr); }
   }
@@ -349,6 +368,7 @@
     h1 { font-size: 28px; }
     .kv { grid-template-columns: 96px 1fr; }
     .pcts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .judge-metrics { grid-template-columns: minmax(0, 1fr); }
   }
   @media (prefers-reduced-motion: reduce) {
     * { animation: none !important; transition: none !important; }
@@ -498,6 +518,7 @@
   .card-panel,
   .lab-card,
   .telemetry-card,
+  .judge-proof,
   .env-card,
   .recipe-card,
   .ledger-doc,
@@ -619,6 +640,28 @@
       <div class="clock" id="clock" aria-hidden="true">00:00:00 UTC</div>
     </div>
   </header>
+
+  <section class="panel judge-hero" aria-labelledby="judgeTitle">
+    <div class="judge-copy">
+      <h2 id="judgeTitle">Judge proof in 30 seconds</h2>
+      <p class="problem-statement">On-call operators hurt when a single average hides the phase that is actually failing; Goship Pulse computes DNS, TCP, TLS, server-wait, jitter, anomaly, certificate, and SLO evidence from one telemetry model.</p>
+      <div class="judge-actions">
+        <button class="btn run" id="judgeDemoBtn" type="button" aria-describedby="judgeDemoHelp">Run 30s Judge Demo</button>
+        <p class="judge-note" id="judgeDemoHelp">One click selects the origin-degradation replay, recomputes its SLO verdict, and fills this card from the shared engine.</p>
+      </div>
+    </div>
+    <div class="judge-proof" id="judgeProof" role="status" aria-live="polite">
+      <span class="judge-kicker">Live engine proof</span>
+      <p class="judge-summary" id="judgeSummary">Idle. The demo computes the bundled origin-degradation incident with the shared analytics engine, then selects it in the replay lab.</p>
+      <dl class="judge-metrics">
+        <div><dt>Scenario</dt><dd id="judgeScenario">pending</dd></div>
+        <div><dt>p99 vs budget</dt><dd id="judgeP99">pending</dd></div>
+        <div><dt>Dominant phase</dt><dd id="judgeDominant">pending</dd></div>
+        <div><dt>Anomalies</dt><dd id="judgeAnomalies">pending</dd></div>
+        <div><dt>Verdict</dt><dd id="judgeVerdict">pending</dd></div>
+      </dl>
+    </div>
+  </section>
 
   <section class="panel" aria-labelledby="inTitle">
     <h2 id="inTitle" class="sr-only">Probe inputs</h2>
@@ -1633,6 +1676,65 @@ function renderSloLab() {
   $("#slMeta").textContent = rows.length + " profiles, " + (report ? report.count : 0) + " probes in view";
 }
 
+function judgeDemoSay(id, text) {
+  const node = $("#" + id);
+  if (node) node.textContent = text;
+}
+
+function runJudgeDemo() {
+  const btn = $("#judgeDemoBtn");
+  const verdictNode = $("#judgeVerdict");
+  const failClosed = (message) => {
+    judgeDemoSay("judgeSummary", "Judge demo could not complete: " + message);
+    judgeDemoSay("judgeScenario", "unavailable");
+    judgeDemoSay("judgeP99", "unavailable");
+    judgeDemoSay("judgeDominant", "unavailable");
+    judgeDemoSay("judgeAnomalies", "unavailable");
+    if (verdictNode) {
+      verdictNode.classList.remove("judge-verdict-pass");
+      verdictNode.classList.add("judge-verdict-fail");
+      verdictNode.textContent = "engine unavailable";
+    }
+  };
+  if (!LAB || !LAB.profileReport || !LAB.computeFleet) {
+    failClosed("the shared replay engine did not load");
+    return;
+  }
+  if (btn) { btn.disabled = true; btn.textContent = "Computing proof..."; }
+  try {
+    const showcase = { profile: "ttfb-origin-degradation", width: 25, sloBasis: "p99", budgetMs: 300, factor: 1.5 };
+    const incidentReport = LAB.profileReport(showcase.profile);
+    const baselineReport = LAB.profileReport("healthy-edge");
+    const incident = LAB.computeFleet(incidentReport, showcase);
+    const baseline = LAB.computeFleet(baselineReport, showcase);
+    if (!incident || !baseline) throw new Error("the engine returned no comparison rows");
+
+    Object.assign(labState, showcase);
+    syncLabHash();
+    renderSloLab();
+
+    const waitShare = incident.phase && incident.phase.shares && Number.isFinite(incident.phase.shares.wait) ? incident.phase.shares.wait * 100 : 0;
+    const ratioText = baseline.p99_ms > 0 ? " (" + (incident.p99_ms / baseline.p99_ms).toFixed(1) + "x the healthy-edge p99)" : "";
+    const overMs = Math.max(0, incident.slo.value_ms - incident.slo.budget_ms);
+    const verdictWord = incident.slo.pass ? "passing" : "failing";
+
+    judgeDemoSay("judgeSummary", "Real engine pass complete: the tail-spike scenario is " + verdictWord + " its SLO, and the replay lab below now shows the same computed evidence.");
+    judgeDemoSay("judgeScenario", "TTFB origin degradation replay");
+    judgeDemoSay("judgeP99", ms(incident.p99_ms) + " ms vs " + ms(incident.slo.budget_ms) + " ms budget" + ratioText);
+    judgeDemoSay("judgeDominant", incident.phase.dominant + " at " + waitShare.toFixed(1) + "% of mean total");
+    judgeDemoSay("judgeAnomalies", incident.anomalies.total + " flags, worst jitter CV " + Number(incident.jitter.worst).toFixed(2));
+    if (verdictNode) {
+      verdictNode.classList.remove("judge-verdict-pass", "judge-verdict-fail");
+      verdictNode.classList.add(incident.slo.pass ? "judge-verdict-pass" : "judge-verdict-fail");
+      verdictNode.textContent = incident.slo.pass ? "PASS with " + ms(incident.slo.headroom_ms) + " ms headroom" : "FAIL, " + ms(overMs) + " ms over budget";
+    }
+  } catch (err) {
+    failClosed(err && err.message ? err.message : "unknown engine error");
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = "Run 30s Judge Demo"; }
+  }
+}
+
 function runLabSelfTests() {
   const results = LAB.selfTests();
   const passing = results.filter((t) => t.pass).length;
@@ -1711,6 +1813,7 @@ async function boot() {
   $("#addBtn").addEventListener("click", addTarget);
   $("#targetInput").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); addTarget(); } });
   $("#runBtn").addEventListener("click", run);
+  $("#judgeDemoBtn").addEventListener("click", runJudgeDemo);
   $("#copyBtn").addEventListener("click", copyExport);
   $("#dlBtn").addEventListener("click", downloadJson);
   $("#faBucket").addEventListener("input", (e) => {

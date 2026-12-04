@@ -9,14 +9,13 @@ Goship Pulse is a bench instrument for HTTP latency: it decomposes requests into
 - Live demo: <https://aariv.xyz/goship-pulse/>
 - Repository: <https://github.com/draarivpatel-ui/goship-pulse>
 
-## 60-second judge demo script
+## 30-second judge demo script
 
-- **0:00-0:08** Open the live demo. Explain that the static page loads a labeled bundled fixture rather than pretending to run a live network probe; local live probing is done with the Go server.
-- **0:08-0:18** Tour the instrument face: status LEDs and UTC clock at the top, summary readouts, the **Phase timing waterfall**, and the **Latency distribution** with percentile cards. The legend names DNS lookup, TCP connect, TLS handshake, server wait, and other time.
-- **0:18-0:27** In **TLS inspector**, switch between **Cipher suite** and **Certificate chain**. Then open the **Export** tabs for **JSON**, **CLI**, and **curl**, showing that the same report can move into a terminal workflow.
-- **0:27-0:36** Scroll to **Fleet analysis**. Drag **Histogram bucket (ms)** and press **Recompute**. Point out the four cards: **Phase share**, **Latency buckets**, **Jitter by endpoint**, and **Health & anomalies**.
-- **0:36-0:48** In **SLO and incident replay lab**, choose the **DNS resolver spike** or **TLS handshake stall** profile button. Change **SLO basis** between `p99` and `p95`, adjust **SLO budget (ms)**, and point to the comparator columns for p50, p95, p99, dominant phase, jitter CV, anomalies, minimum certificate days, and SLO pass/fail.
-- **0:48-1:00** Show the transport waterfall and empirical latency CDF for the selected incident. Finish by pressing **Verify digest**, then **Tamper demo**, and finally **Run self tests**: judges see offline replay, export integrity, and regression checks in one flow.
+- **0:00-0:05** Open the live demo and press **Run 30s Judge Demo** once. The button is above the fold and drives the shared analytics engine rather than a canned animation.
+- **0:05-0:12** Read the live proof card: it computes the TTFB origin-degradation replay, compares its p99 with the SLO budget, names the dominant phase, counts real anomaly flags, and states the pass or fail verdict.
+- **0:12-0:20** Scroll to **SLO and incident replay lab**. The same scenario is already selected, so the comparator, transport waterfall, and empirical CDF show the evidence behind the proof card.
+- **0:20-0:27** Compare the incident row with **Healthy edge fleet**, then adjust **SLO budget (ms)** or **SLO basis** to show that every verdict recomputes from the same telemetry model.
+- **0:27-0:30** Finish with **Verify digest** or **Tamper demo** to prove that the export evidence is integrity checked. If time remains, tour the waterfall, fleet analysis cards, TLS inspector, export tabs, and in-page self tests.
 
 ## Inspiration
 
