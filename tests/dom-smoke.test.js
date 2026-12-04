@@ -27,7 +27,7 @@ test('head includes complete OpenGraph and Twitter meta tags plus inline SVG fav
   assert.match(html, /<meta\s+property="og:description"[^>]+content="[^"]+"/i);
   assert.match(html, /<meta\s+property="og:type"[^>]+content="website"/i);
   assert.match(html, /<meta\s+property="og:url"[^>]+content="https:\/\/aariv\.me\/goship-pulse\/"/i);
-  assert.match(html, /<meta\s+name="twitter:card"[^>]+content="summary"/i);
+  assert.match(html, /<meta\s+name="twitter:card"[^>]+content="summary_large_image"/i);
   assert.match(html, /<link\s+rel="icon"[^>]+href="data:image\/svg\+xml/i);
 });
 
