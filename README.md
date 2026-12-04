@@ -2,6 +2,10 @@
 
 A concurrent HTTP timing probe and local telemetry workbench using the Go standard library. Live runs use `net/http/httptrace` to record elapsed DNS, connection, TLS and first-response-byte timings. The static page starts from a bundled offline fixture, not a fresh measurement.
 
+**Live demo:** <https://aariv.xyz/goship-pulse/>
+
+**Devpost submission:** [DEVPOST_SUBMISSION.md](DEVPOST_SUBMISSION.md)
+
 ## Run
 
 ```bash
